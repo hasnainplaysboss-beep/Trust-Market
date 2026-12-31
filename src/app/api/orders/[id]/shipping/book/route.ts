@@ -67,6 +67,9 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}) 
       details=await shiptheoryRequest<ShipmentDetails>("/shipments/"+encodeURIComponent(reference));
     }
 
+    if(details.shipment?.status && details.shipment.status!=="Complete") {
+      return NextResponse.json({booked:false,carrierStatus:details.shipment.status,message:"The carrier has not completed this booking. No label was marked as ready."},{status:502});
+    }
     const label=details.label;
     const tracking=details.shipment?.tracking_number||order.tracking_number;
     if(!label)return NextResponse.json({booked:true,labelPending:true,trackingNumber:tracking||null,message:"The carrier booking exists, but its PDF label is not available yet. Retry label retrieval shortly."},{status:202});
