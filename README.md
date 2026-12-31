@@ -26,7 +26,7 @@ The buyer pays one Stripe Checkout total containing item, seller-set shipping an
 
 ## Database migration
 
-Before using the new manual-shipping checkout, review and apply `database/manual-shipping-split-payouts.sql` to the intended Neon branch using the Neon SQL Editor. Run the entire file as one script; it contains a PL/pgSQL block and is deliberately separate from the simple semicolon-splitting migration runner. Do not apply it to production until the schema has been reviewed and the target branch is confirmed. Existing listing shipping prices are initialized to £0 and should be updated by sellers before those listings are used with the new checkout.
+Before using the new manual-shipping checkout, review and apply `database/manual-shipping-split-payouts.sql` to the intended Neon branch using the Neon SQL Editor. Run the entire file as one script; it contains a PL/pgSQL block and is deliberately separate from the simple semicolon-splitting migration runner. Do not apply it to production until the schema has been reviewed and the target branch is confirmed. Existing listings keep a null shipping price and cannot be purchased until the seller enters a price in My Account. Sellers can choose £0 for free shipping.
 
 ## Seller payouts and legal readiness
 
