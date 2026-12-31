@@ -51,7 +51,7 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}) 
       const recipientName=split(order.buyer_name||"Buyer");
       const weightKg=Number(order.weight_grams)/1000;
       const packageEnv=process.env["SHIPTHEORY_PACKAGE_"+String(order.parcel_size).toUpperCase()+"_ID"];
-      const packages=packageEnv&&Number.isInteger(Number(packageEnv))?[{id:Number(packageEnv),weight:weightKg}]:undefined;
+      const packages=packageEnv&&Number.isInteger(Number(packageEnv))?[{id:Number(packageEnv),weight:Math.round(weightKg*100)/100}]:undefined;
       const booked=await shiptheoryRequest<BookingResponse>("/shipments",{
         method:"POST",
         body:JSON.stringify({
