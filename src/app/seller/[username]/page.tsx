@@ -1,0 +1,18 @@
+import {notFound} from "@/app/not-found";
+import {sql} from "@/lib/db";
+export default async function SellerProfile({params}:{params:Promise<{username:string}>}){
+ const {username}=await params;
+ const people=await sql`select id,username,display_name,avatar_url from users where lower(username)=lower(${username}) limit 1`;
+ if(!people.length)notFound();const seller=people[0];
+ const [listings,reviews,stats]=await Promise.all([
+  sql`select id,title,price_pence,shipping_price_pence,condition,photo_keys from listings where seller_id=${seller.id} and status='active' order by created_at desc limit 60`,
+  sql`select r.id,r.rating,r.comment,r.created_at,coalesce(nullif(u.username,''),u.display_name,'Trust Market member') as reviewer_name,l.title as item_title from reviews r join users u on u.id=r.reviewer_id left join orders o on o.id=r.order_id left join listings l on l.id=o.listing_id where r.reviewee_id=${seller.id} order by r.created_at desc limit 50`,
+  sql`select count(*)::int as review_count,coalesce(avg(rating),0)::numeric(3,2) as average_rating from reviews where reviewee_id=${seller.id}`
+ ]);
+ const count=Number(stats[0].review_count||0),average=Number(stats[0].average_rating||0);
+ return <div className="wrap section seller-page">
+  <header className="seller-hero"><div className="seller-avatar">{seller.avatar_url?<img src={seller.avatar_url} alt=""/>:<span>{(seller.display_name||seller.username||"S").slice(0,1).toUpperCase()}</span>}</div><div className="seller-identity"><div className="eyebrow">TRUST MARKET SELLER</div><h1>{seller.display_name||seller.username}</h1><p className="seller-handle">@{seller.username}</p><div className="seller-stats"><span><b>★ {count?average.toFixed(1):"New"}</b> {count?("("+count+" reviews)"):"No reviews yet"}</span><span><b>{listings.length}</b> active item{listings.length===1?"":"s"}</span></div></div></header>
+  <section className="seller-section"><div className="seller-section-head"><div><div className="eyebrow">THEIR SHOP</div><h2>Items for sale</h2></div></div>{listings.length?<div className="grid seller-listing-grid">{listings.map(item=><a href={"/listing/"+item.id} className="card product-card" key={item.id}><div className="product-image">{item.photo_keys?.[0]?<img src={item.photo_keys[0]} alt={item.title}/>:<span className="product-image-placeholder">✳</span>}</div><div className="product-copy"><p className="product-title">{item.title}</p><p className="product-price">£{(Number(item.price_pence)/100).toFixed(2)}</p><p className="product-meta">{String(item.condition).replaceAll("_"," ")}</p><p className="product-shipping">{Number(item.shipping_price_pence||0)===0?"Free shipping":"£"+(Number(item.shipping_price_pence)/100).toFixed(2)+" shipping"}</p></div></a>)}</div>:<div className="account-empty"><p>This seller doesn't have any active listings right now.</p></div>}</section>
+  <section className="seller-section seller-reviews"><div className="seller-section-head"><div><div className="eyebrow">BUYER FEEDBACK</div><h2>Reviews {count?"· "+count:""}</h2></div>{count>0&&<strong className="seller-rating">★ {average.toFixed(1)} / 5</strong>}</div>{reviews.length?<div className="seller-review-list">{reviews.map(review=><article className="seller-review" key={review.id}><div className="seller-review-top"><b>{review.reviewer_name}</b><span>{"★".repeat(Number(review.rating))}{"☆".repeat(5-Number(review.rating))}</span></div>{review.comment&&<p>{review.comment}</p>}<small>{review.item_title?("Purchase: "+review.item_title+" · "):""}{new Date(review.created_at).toLocaleDateString("en-GB")}</small></article>)}</div>:<div className="account-empty"><p>No reviews yet. Verified feedback from completed orders will appear here.</p></div>}</section>
+ </div>;
+}
