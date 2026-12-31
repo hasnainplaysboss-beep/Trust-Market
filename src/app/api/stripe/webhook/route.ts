@@ -46,17 +46,17 @@ export async function POST(req:NextRequest) {
       await sql`update seller_payouts set status=${payoutStatus},paid_at=case when ${payoutStatus}='paid' then now() else paid_at end where stripe_payout_id=${payout.id}`;
       if(payoutStatus!=="paid") {
         await sql`
-          update orders o set seller_funds_status=case when c.component='item' then 'eligible' else o.seller_funds_status end,
-            shipping_funds_status=case when c.component='shipping' then 'eligible' else o.shipping_funds_status end,
+          update orders o set
+            seller_funds_status=case when c.component='item' then case when exists(select 1 from disputes d where d.order_id=o.id and d.status in('open','under_review','resolved_buyer','refunded')) then 'paused' else 'eligible' end else o.seller_funds_status end,
+            shipping_funds_status=case when c.component='shipping' then case when exists(select 1 from disputes d where d.order_id=o.id and d.status in('open','under_review','resolved_buyer','refunded')) then 'paused' else 'eligible' end else o.shipping_funds_status end,
             manual_payout_reference=case when c.component='item' then null else o.manual_payout_reference end,
             shipping_payout_reference=case when c.component='shipping' then null else o.shipping_payout_reference end
-          from seller_payouts p cross join lateral jsonb_to_recordset(coalesce(p.components,'[]'::jsonb)) as c(orderId text,component text,amountPence integer)
-          where p.stripe_payout_id=${payout.id} and o.id::text=c.orderId and o.seller_id=p.seller_id
+          from seller_payouts p cross join lateral jsonb_to_recordset(coalesce(p.components,'[]'::jsonb)) as c(order_id text,component text,amount_pence integer)
+          where p.stripe_payout_id=${payout.id} and o.id::text=c.order_id and o.seller_id=p.seller_id
         `;
         await sql`
-          update orders o set seller_funds_status='eligible',manual_payout_reference=null
-          from seller_payouts p
-          where p.stripe_payout_id=${payout.id} and p.components is null
+          update orders o set seller_funds_status=case when exists(select 1 from disputes d where d.order_id=o.id and d.status in('open','under_review','resolved_buyer','refunded')) then 'paused' else 'eligible' end,manual_payout_reference=null
+          from seller_payouts p where p.stripe_payout_id=${payout.id} and p.components is null
             and o.id::text in(select jsonb_array_elements_text(p.order_ids))
         `;
       }
