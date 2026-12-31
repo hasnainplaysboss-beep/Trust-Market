@@ -31,7 +31,8 @@ alter table listings add constraint listings_weight_grams_check check(weight_gra
 alter table listings drop constraint if exists listings_dimensions_check;
 alter table listings add constraint listings_dimensions_check check(
   (length_cm is null and width_cm is null and height_cm is null)
-  or (length_cm between 1 and 200 and width_cm between 1 and 200 and height_cm between 1 and 200)
+  or (length_cm is not null and width_cm is not null and height_cm is not null
+      and length_cm between 1 and 200 and width_cm between 1 and 200 and height_cm between 1 and 200)
 );
 alter table users add column if not exists shipping_address_id uuid references addresses(id);
 alter table orders add column if not exists carrier_service_id integer;
