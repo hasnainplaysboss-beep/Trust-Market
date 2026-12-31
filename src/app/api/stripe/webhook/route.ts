@@ -56,7 +56,8 @@ export async function POST(req: NextRequest) {
       `;
       await sql`
         insert into messages(conversation_id, sender_id, body, message_type)
-        values(${conversations[0].id}, null, 'Payment received. The seller can now arrange the shipment. Carrier booking and any paperless QR code will appear here only after the carrier confirms them.', 'system')
+        select ${conversations[0].id}, null, 'Payment received. The seller can now arrange the shipment. Carrier booking and any paperless QR code will appear here only after the carrier confirms them.', 'system'
+        where not exists(select 1 from messages where conversation_id=${conversations[0].id} and body like 'Payment received.%')
       `;
     } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
       const session = event.data.object as Stripe.Checkout.Session;
