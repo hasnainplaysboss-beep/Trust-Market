@@ -6,7 +6,7 @@ UK resale marketplace using Next.js 16, Neon Postgres, Neon Managed Auth, Cloudi
 
 - Neon Managed Auth sign-up/sign-in and session-gated account, inbox and API routes.
 - Listings, offers, UK delivery addresses, private buyer/seller conversations and Cloudinary photo uploads.
-- Sellers set a fixed shipping price on each listing. Buyers pay the item, seller-set shipping and the 4.79% buyer protection fee in one Stripe-hosted test-mode Checkout.
+- Sellers set a fixed shipping price on each listing. Buyers pay the item, seller-set shipping and the 4.79% buyer protection fee in one Stripe-hosted Checkout.
 - Sellers arrange postage directly with their chosen carrier and can share carrier/tracking details with the buyer on the order page. No carrier quote, booking, label or QR-code automation is used.
 - Stripe webhook signature verification, payment-event deduplication, order payment confirmation, listing sale and order-linked conversation creation.
 - On successful payment, the shipping component becomes eligible for seller withdrawal. Item proceeds remain pending until the buyer confirms receipt and there is no active dispute.
@@ -14,13 +14,15 @@ UK resale marketplace using Next.js 16, Neon Postgres, Neon Managed Auth, Cloudi
 - Disputes pause both shipping and item components; payout webhook failures restore the affected components to eligible status, unless an active dispute still exists.
 - GitHub Actions typecheck/build workflow. No Vercel deployment workflow or project connection.
 
-## Stripe test setup
+## Stripe configuration
 
-1. Set `STRIPE_SECRET_KEY` to an `sk_test_` key. The application rejects live keys.
-2. Configure a Stripe test webhook pointing to `/api/stripe/webhook` and subscribe to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_failed`, `payout.paid`, `payout.failed` and `payout.canceled`. For payout reconciliation, enable connected-account events.
-3. Put the test webhook signing secret in `STRIPE_WEBHOOK_SECRET`.
-4. Set `NEXT_PUBLIC_APP_URL` to the exact local/test app origin.
-5. Use Stripe test cards only. Never commit secrets.
+The application accepts both Stripe secret key modes through `STRIPE_SECRET_KEY`:
+1. Use an `sk_test_` key for test payments.
+2. Use an `sk_live_` key for real customer payments.
+
+Set `STRIPE_WEBHOOK_SECRET` to the signing secret for the webhook endpoint in the same Stripe mode as the API key. Test and live webhook endpoints have different signing secrets. Configure the live webhook to point to `/api/stripe/webhook` and subscribe to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_failed`, `payout.paid`, `payout.failed` and `payout.canceled`. For payout reconciliation, enable connected-account events.
+
+Set `NEXT_PUBLIC_APP_URL` to the exact app origin used for Stripe return URLs. Never commit secret keys or webhook signing secrets to the repository.
 
 The buyer pays one Stripe Checkout total containing item, seller-set shipping and buyer protection. Shipping is a seller-set price, not a carrier quote. Seller shipping funds are not sent to a carrier by Trust Market. A seller withdrawal transfers the shipping component and/or buyer-confirmed item component to the seller's connected account before Stripe initiates the bank payout. Stripe balance availability, account eligibility, payout method, bank, country, limits and fees control when the bank payout can complete.
 
@@ -30,11 +32,9 @@ Before using the new manual-shipping checkout, review and apply `database/manual
 
 ## Seller payouts and legal readiness
 
-Stripe Connect Express onboarding and seller-initiated withdrawals are implemented behind the test-mode-only Stripe client. Shipping is eligible after payment; item proceeds become eligible after buyer confirmation and dispute checks. Withdrawals transfer each eligible component to the seller's connected Stripe account and attempt an Instant Payout; if Stripe explicitly reports instant payout is unsupported, the code falls back to a standard payout. The payout ledger records component-level allocations and connected-account payout webhooks reconcile success and failure.
+Stripe Connect Express onboarding and seller-initiated withdrawals are implemented. Shipping is eligible after payment; item proceeds become eligible after buyer confirmation and dispute checks. Withdrawals transfer each eligible component to the seller's connected Stripe account and attempt an Instant Payout; if Stripe explicitly reports instant payout is unsupported, the code falls back to a standard payout. The payout ledger records component-level allocations and connected-account payout webhooks reconcile success and failure.
 
-This is not approved for live money. Confirm the Stripe account is a Connect platform, finish test-mode end-to-end testing, configure connected-account webhooks, and obtain UK legal review of the marketplace payment-services model before allowing live keys. Do not describe the product as escrow or promise every seller an instant payout.
-
-The application rejects live Stripe secret keys; this code does not create live accounts, charges, transfers or payouts.
+Before switching production to live mode, verify the Stripe Connect platform and connected-account configuration, finish end-to-end testing with a Stripe test account, configure live and connected-account webhooks, and obtain UK legal review of the marketplace payment-services model. Do not describe the product as escrow or promise every seller an instant payout.
 
 ## Setup
 
@@ -43,10 +43,6 @@ The application rejects live Stripe secret keys; this code does not create live 
 3. Review the SQL against the intended Neon branch schema and apply the separate migration only after explicit approval.
 4. Enable Neon Managed Auth on the intended branch and trust the local app origin.
 5. `npm run dev`
-
-## Deployment policy
-
-Do not deploy until the owner explicitly approves after code review, database migration review and build checks.
 
 ## Fees
 
