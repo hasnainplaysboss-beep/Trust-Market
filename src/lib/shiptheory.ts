@@ -85,6 +85,9 @@ export async function getLiveCarrierRates(input:{
   itemValuePence:number;
   weightGrams:number;
   parcelSize:string;
+  lengthCm:number;
+  widthCm:number;
+  heightCm:number;
   sender:ShippingAddress;
   recipient:ShippingAddress;
 }) {
@@ -121,7 +124,7 @@ export async function getLiveCarrierRates(input:{
         address_line_1:input.sender.line1,address_line_2:input.sender.line2||undefined,
         city:input.sender.city,postcode:input.sender.postcode,country:"GB",email:input.sender.email
       },
-      products:[{name:input.itemTitle,sku:input.reference,qty:1,value:Number(input.itemValuePence)/100,weight:weightKg}],
+      products:[{name:input.itemTitle,sku:input.reference,qty:1,value:Number(input.itemValuePence)/100,weight:weightKg,length:input.lengthCm,width:input.widthCm,height:input.heightCm}],
       ...(packages?{packages}:{})
     })
   });
