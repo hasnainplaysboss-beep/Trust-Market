@@ -22,7 +22,7 @@ export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}
         tracking_number=coalesce(${trackingNumber||null},tracking_number),
         status=case when ${dispatched??false} then 'in_transit' else status end
     where id=${id} and seller_id=${user.id} and status in('paid','in_transit','label_created')
-    returning id,manual_shipping_carrier,tracking_number,status,dispatched_at
+    returning id,manual_shipping_carrier,tracking_number,status
   `;
   if(!rows.length)return NextResponse.json({error:"Order not found or not ready for seller dispatch updates."},{status:404});
   const conversations=await sql`select id from conversations where order_id=${id} limit 1`;
