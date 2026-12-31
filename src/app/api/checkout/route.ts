@@ -67,6 +67,6 @@ export async function POST(req:NextRequest) {
     await sql`update orders set status='cancelled' where id=${order.id} and status='awaiting_payment'`;
     await sql`update listings set status='active' where id=${order.listing_id} and status='reserved'`;
     console.error("Stripe Checkout session creation failed",error);
-    return NextResponse.json({error:"Secure checkout could not be started. Your item reservation has been released. Please try again."},{status:502});
+    const detail=error instanceof Error?error.message:"Unknown Stripe error"; return NextResponse.json({error:"Stripe checkout failed: "+detail+" Your item reservation has been released."},{status:502});
   }
 }
