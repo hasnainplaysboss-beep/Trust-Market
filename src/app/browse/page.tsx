@@ -6,7 +6,7 @@ const quickSearches=["hoodie","trainers","bag","denim","jacket","homeware"];
 export default function Browse(){
  const[items,setItems]=useState<Listing[]>([]);const[q,setQ]=useState("");const[loading,setLoading]=useState(true);const[error,setError]=useState("");
  async function load(term=""){setLoading(true);setError("");try{const r=await fetch("/api/listings?q="+encodeURIComponent(term),{cache:"no-store"});if(!r.ok)throw new Error("We couldn’t load listings just now. Please try again.");const d=await r.json();setItems(Array.isArray(d.listings)?d.listings:[]);}catch(e){setError(e instanceof Error?e.message:"Something went wrong.");setItems([])}finally{setLoading(false)}}
- useEffect(()=>{void load()},[]);
+ useEffect(()=>{const term=new URLSearchParams(window.location.search).get("q")||"";setQ(term);void load(term)},[]);
  function choose(term:string){setQ(term);void load(term)}
  return <main className="wrap section browse-page"><div className="eyebrow">THE GOOD STUFF IS OUT THERE</div><h1 style={{fontSize:"clamp(34px,5vw,48px)",letterSpacing:"-1.8px",margin:"10px 0 7px"}}>Discover pre-loved</h1><p className="muted" style={{marginTop:0}}>Find pieces worth giving another life.</p>
  <div className="browse-toolbar"><form className="browse-search" onSubmit={e=>{e.preventDefault();void load(q)}}><input aria-label="Search listings" placeholder="Search clothes, accessories, homeware…" value={q} onChange={e=>setQ(e.target.value)}/><button className="primary" disabled={loading}>Search</button></form><div className="browse-count">{loading?"Finding listings…":items.length+" "+(items.length===1?"item":"items")+" shown"}</div></div>
