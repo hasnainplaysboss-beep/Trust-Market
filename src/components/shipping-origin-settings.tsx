@@ -17,7 +17,7 @@ export default function ShippingOriginSettings() {
     if (a.ok) setAddresses(ad.addresses || []);
     if (o.ok) setSelected(origin.shippingAddressId || "");
   }
-  useEffect(()=>{load()},[]);
+  useEffect(()=>{void load()},[]);
 
   async function saveOrigin(addressId:string) {
     setBusy(true);setMessage("");
