@@ -186,3 +186,70 @@ html{scroll-behavior:smooth}body{background:var(--paper);color:var(--ink);font-f
  .chat-compose-row textarea{height:50px;min-height:50px;padding:13px 14px;font-size:13px}
  .chat-send-button{min-width:62px;height:44px;padding:0 14px}
 }
+
+
+/* Vinted-inspired Trust Market UI refresh: airy layouts, image-first discovery, calm surfaces */
+:root{--ink:#252a27;--muted:#777f79;--paper:#fff;--green:#087f68;--lime:#d8f3e8;--line:#e9eeeb;--soft:#f3f7f5;--shadow:0 10px 28px rgba(20,40,32,.07)}
+body{background:#fff;color:#252a27}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.97);border-bottom:1px solid #edf0ee}
+.nav-inner{min-height:72px}
+.brand-mark{border-radius:50%;background:#087f68}
+.nav-search{background:#f4f6f5;border-color:#f0f2f1;border-radius:999px}
+.nav-signin{border-radius:999px}
+.primary,.pill{background:#087f68;border-radius:999px}
+.primary:hover,.pill:hover{background:#066653}
+.secondary{border-radius:999px}
+.hero{padding-top:38px;padding-bottom:30px}
+.hero-art{border-radius:18px;background:linear-gradient(135deg,#e4f4ed,#d5eee4 58%,#c9e8dc)}
+.hero-art:after{border-color:rgba(8,127,104,.14)}
+.section{padding-top:28px}
+.sectionhead{align-items:center}
+.section h2{letter-spacing:-.8px}
+.grid{gap:20px}
+.product-card{border:0;border-radius:8px;background:#fff;box-shadow:none}
+.product-card:hover{transform:translateY(-2px);box-shadow:none}
+.product-image{aspect-ratio:4/5;background:#f2f4f2}
+.product-copy{padding:10px 2px 15px}
+.product-title{font-size:13px;font-weight:550;color:#414944;min-height:0;margin-bottom:5px}
+.product-price{font-size:16px;letter-spacing:-.2px;margin-bottom:3px}
+.product-meta{font-size:11px}
+.product-shipping{font-size:11px;color:#77827c;font-weight:500;margin-top:5px}
+.browse-toolbar{align-items:center;margin:24px 0}
+.browse-search{max-width:680px}
+.browse-search input{border-radius:999px;background:#f5f7f6;border-color:#edf0ee;padding:14px 18px}
+.browse-search .primary{padding-inline:22px}
+.card{border-radius:14px}
+.inbox-page{max-width:900px}
+.inbox-heading{margin-bottom:28px}
+.inbox-row{border-radius:12px;padding:14px 12px}
+.inbox-row:hover{background:#f7faf8}
+.inbox-list{border-top:1px solid var(--line)}
+.account-action{border-radius:12px;box-shadow:none}
+.account-action-icon{border-radius:50%;background:#e8f5ef;color:#087f68}
+.account-panel,.account-listing{border-radius:12px}
+.account-listing{border:0;background:#f8faf9}
+.account-listing-photo{background:#f0f3f1}
+.account-balance-link{border-radius:14px;background:#f3f8f5;border-color:#e7efea}
+.sell-form{border-radius:16px;box-shadow:none}
+.field input,.field textarea,.field select{border-radius:9px}
+.listing-panel{border-radius:14px;box-shadow:none}
+.listing-gallery img{border-radius:8px}
+.footer{background:#fafcfb}
+.mobile-nav{border-top:1px solid #e8eeea;box-shadow:0 -5px 22px rgba(24,45,36,.04)}
+.mobile-nav a{font-size:10px;gap:4px}
+.mobile-nav a span{font-size:20px;line-height:1.1}
+@media(min-width:761px){.mobile-nav{display:none!important}}
+@media(max-width:760px){
+ .topbar{position:sticky;top:0}
+ .nav-inner{padding-top:9px;padding-bottom:9px}
+ .nav-search{height:40px}
+ .hero{padding-top:28px}
+ .hero-art{min-height:220px}
+ .grid{gap:12px}
+ .product-image{aspect-ratio:4/5}
+ .product-copy{padding:8px 1px 12px}
+ .product-title{font-size:12px}
+ .product-price{font-size:15px}
+ .mobile-nav{padding-top:9px}
+ .section{padding-bottom:38px}
+}
