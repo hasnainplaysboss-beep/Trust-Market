@@ -21,7 +21,7 @@ begin
   for c in
     select conname from pg_constraint
     where conrelid='orders'::regclass and contype='c'
-      and pg_get_constraintdef(oid) ilike '%carrier%'
+      and (pg_get_constraintdef(oid) ilike '%inpost%' or pg_get_constraintdef(oid) ilike '%royal_mail%' or pg_get_constraintdef(oid) ilike '%evri%' or pg_get_constraintdef(oid) ilike '%dpd%')
   loop
     execute format('alter table orders drop constraint %I', c.conname);
   end loop;
