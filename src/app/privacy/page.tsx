@@ -50,7 +50,7 @@ const sections = [
           <li><strong>Neon</strong> — database and authentication infrastructure.</li>
           <li><strong>Cloudinary</strong> — storage and delivery of listing, profile and chat images.</li>
           <li><strong>Stripe</strong> — payment services where Stripe is enabled for a transaction, and related payment administration.</li>
-          <li>Shipping and delivery providers (including the connected shipping-label platform), where sender, recipient, parcel and tracking information is needed to quote, book and deliver an item.</li>
+          <li>Shiptheory and the selected delivery companies, where sender, recipient, parcel and tracking information is needed to quote, book and deliver an item.</li>
           <li>Professional advisers, regulators, law enforcement or other parties where disclosure is legally required or necessary to protect rights and safety.</li>
         </ul>
         <p>We do not sell personal information to advertisers. We require service providers to protect information and use it only for their contracted purposes.</p>
