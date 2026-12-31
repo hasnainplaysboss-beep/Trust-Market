@@ -27,3 +27,11 @@ Stripe code rejects live secret keys. Use test keys only. Stripe Connect configu
 
 ## Deployment policy
 Do not connect this repository to Vercel or deploy until the owner explicitly approves after code review and build checks.
+
+## Manual marketplace operations
+
+Trust Market does not charge buyers or transfer seller funds automatically. Buyers reserve an item and receive an order reference; an administrator verifies receipt of payment outside the application and confirms the order in `/admin`. Sellers then book postage directly with their selected carrier and enter the tracking number and any carrier label URL on the order page. Buyers confirm receipt in their order page. After completion, an administrator pays the seller outside the application and records the payment reference in the admin centre. Disputes pause seller funds pending a human decision. Refunds, if approved, are also carried out manually outside the application.
+
+Promotion requests are paid manually. An administrator activates an approved request for seven days after confirming receipt. Seller carrier preferences control the carrier options shown at checkout. These carrier settings do not book labels or provide carrier tracking automatically.
+
+The buyer protection fee is 4.79% of the agreed item price, including accepted offers. Shipping is calculated by parcel size: Small £4.99, Medium £6.99, Large £9.99.
