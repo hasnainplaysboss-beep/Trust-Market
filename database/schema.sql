@@ -20,3 +20,40 @@ alter table users add column if not exists avatar_url text;
 create index if not exists addresses_user_created_idx on addresses(user_id,created_at desc);
 create index if not exists promotions_listing_idx on promotions(listing_id,status,ends_at);
 create table if not exists seller_carriers(id uuid primary key default gen_random_uuid(),seller_id uuid not null references users(id),carrier text not null check(carrier in('inpost','royal_mail','evri','dpd')),enabled boolean not null default true,created_at timestamptz not null default now(),unique(seller_id,carrier));
+
+-- Carrier quoting and label storage (additive; review before applying to the live Neon branch).
+alter table listings add column if not exists weight_grams integer;
+alter table listings add column if not exists length_cm integer;
+alter table listings add column if not exists width_cm integer;
+alter table listings add column if not exists height_cm integer;
+alter table listings drop constraint if exists listings_weight_grams_check;
+alter table listings add constraint listings_weight_grams_check check(weight_grams is null or weight_grams between 1 and 30000);
+alter table listings drop constraint if exists listings_dimensions_check;
+alter table listings add constraint listings_dimensions_check check(
+  (length_cm is null and width_cm is null and height_cm is null)
+  or (length_cm between 1 and 200 and width_cm between 1 and 200 and height_cm between 1 and 200)
+);
+alter table users add column if not exists shipping_address_id uuid references addresses(id);
+alter table orders add column if not exists carrier_service_id integer;
+alter table orders add column if not exists carrier_cost_pence integer;
+alter table orders add column if not exists shipping_provider_reference text;
+alter table orders add column if not exists carrier_label_base64 text;
+alter table orders add column if not exists carrier_label_mime text;
+alter table orders add column if not exists carrier_qr_code text;
+alter table orders add column if not exists carrier_label_booked_at timestamptz;
+alter table orders drop constraint if exists orders_shipping_pence_check;
+alter table orders add constraint orders_shipping_pence_check check(shipping_pence >= 0);
+create table if not exists seller_payouts(
+  id uuid primary key default gen_random_uuid(),
+  seller_id uuid not null references users(id),
+  stripe_payout_id text unique,
+  amount_pence integer not null check(amount_pence > 0),
+  currency text not null default 'gbp' check(currency='gbp'),
+  payout_method text not null check(payout_method in('instant','standard')),
+  status text not null default 'pending' check(status in('pending','paid','failed','cancelled')),
+  order_ids uuid[] not null,
+  idempotency_key text not null unique,
+  created_at timestamptz not null default now(),
+  paid_at timestamptz
+);
+create index if not exists seller_payouts_seller_created_idx on seller_payouts(seller_id,created_at desc);
