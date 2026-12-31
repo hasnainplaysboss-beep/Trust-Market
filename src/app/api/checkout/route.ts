@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
 
   const order = orders[0];
   const shipmentRows = await sql`
-    select l.title,l.weight_grams,
+    select l.title,l.weight_grams,l.parcel_size,
       s.display_name as seller_name,s.email as seller_email,
       sa.line1 as sender_line1,sa.line2 as sender_line2,sa.city as sender_city,sa.postcode as sender_postcode,
       a.line1 as recipient_line1,a.line2 as recipient_line2,a.city as recipient_city,a.postcode as recipient_postcode
@@ -96,6 +96,7 @@ export async function POST(req: NextRequest) {
       itemTitle: shipment.title,
       itemValuePence: Number(order.item_price_pence),
       weightGrams: Number(shipment.weight_grams),
+      parcelSize: quote.parcel_size,
       sender: {name:shipment.seller_name,email:shipment.seller_email,line1:shipment.sender_line1,line2:shipment.sender_line2,city:shipment.sender_city,postcode:shipment.sender_postcode},
       recipient: {name:user.displayName||user.name||"Buyer",email:user.email,line1:shipment.recipient_line1,line2:shipment.recipient_line2,city:shipment.recipient_city,postcode:shipment.recipient_postcode}
     });
