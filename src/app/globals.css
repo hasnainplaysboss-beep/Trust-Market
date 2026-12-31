@@ -440,3 +440,168 @@ body{background:#fff;color:#252a32;font-family:Inter,Arial,sans-serif}
 .item-payment-note{font-size:10px;line-height:1.55;color:#8a928d;margin:13px 0}
 @media(max-width:900px){.item-detail-layout{grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:25px}.item-summary h1{font-size:23px}}
 @media(max-width:760px){.item-page{width:100%;padding:0 0 80px}.item-breadcrumb{width:calc(100% - 30px);margin:14px auto 12px}.item-detail-layout{display:flex;flex-direction:column;gap:0}.item-gallery{width:100%;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.item-gallery::-webkit-scrollbar{display:none}.item-photo,.item-photo-main,.item-photo-empty{flex:0 0 100%;width:100%;aspect-ratio:1/1.08;grid-column:auto;border-radius:0;scroll-snap-align:center}.item-photo img{object-fit:contain;background:#f2f4f3}.item-summary{position:static;width:calc(100% - 36px);margin:0 auto;padding:20px 0 0}.item-summary h1{font-size:22px}.item-price{font-size:25px}.item-summary-rule{margin:15px 0}.item-seller{padding:13px 0}.item-summary>.card{padding-top:15px}.item-delivery,.item-protection{padding:14px 0}}
+
+
+/* Cohesive Vinted-inspired experience across every marketplace route. */
+:root{--tm-green:#087f68;--tm-text:#252a32;--tm-muted:#737b83;--tm-line:#e8ebed;--tm-bg:#fff;--tm-soft:#f5f6f7}
+body{background:#fff;color:var(--tm-text)}
+.topbar.vinted-topbar{position:sticky;top:0;z-index:40;box-shadow:0 1px 0 rgba(30,40,36,.025)}
+.vinted-nav-inner{width:min(1280px,calc(100% - 48px));margin:0 auto}
+.vinted-brand{flex:0 0 auto}
+.vinted-search{min-width:120px}
+.vinted-categories{position:relative;z-index:20;background:#fff;border-bottom:1px solid var(--tm-line)}
+.vinted-categories-inner{min-height:45px}
+.vinted-categories a{font-size:12px;color:#59616a;padding:13px 0}
+.vinted-categories a:hover{color:var(--tm-green)}
+.mobile-nav{z-index:60}
+.mobile-nav a{color:#69727a}
+.mobile-nav a:hover{color:var(--tm-green)}
+/* Browse: catalogue-first filters and consistent image cards. */
+.browse-page{max-width:1280px;padding-top:34px}
+.browse-page>.eyebrow{font-size:10px}
+.browse-page>h1{font-size:34px!important;letter-spacing:-1.3px!important;font-weight:750}
+.browse-page>.muted{font-size:13px;color:#858d94}
+.browse-toolbar{margin:22px 0 15px;align-items:center}
+.browse-search{max-width:620px}
+.browse-search input{background:#f4f5f6;border:1px solid #e8eaec;border-radius:6px;padding:13px 16px;font-size:13px}
+.browse-search .primary{border-radius:6px;background:var(--tm-green);padding:12px 24px}
+.browse-count{font-size:11px;color:#8a9198}
+.browse-quick-filters{margin:8px 0 24px;padding-bottom:14px}
+.browse-filter{border-radius:5px;padding:8px 14px;font-size:11px}
+.browse-page .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 15px}
+.browse-page .product-card{background:transparent}
+.browse-page .product-image{aspect-ratio:.79;background:#f1f2f3;border-radius:4px}
+.browse-page .product-copy{padding:9px 2px 0}
+.browse-page .product-title{font-size:12px;line-height:1.45;color:#505860}
+.browse-page .product-price{font-size:15px;color:#252a32}
+.browse-page .product-meta,.browse-page .product-shipping{font-size:10px;color:#8a9299}
+.browse-empty{border:0;border-radius:6px;background:#f6f7f8}
+/* Sell: simple, guided listing flow with the upload step clearly separated. */
+.sell-page{max-width:1120px;padding-top:34px}
+.sell-form{max-width:760px;padding:34px 38px;border:1px solid #e7eaec;border-radius:8px;box-shadow:none}
+.sell-form h1{font-size:32px;letter-spacing:-1.2px;font-weight:750}
+.sell-form>.muted{font-size:13px;line-height:1.6;color:#78818a}
+.sell-form .field{margin:18px 0}
+.sell-form .field label,.sell-form .field-label{font-size:12px;font-weight:700;color:#4f5860}
+.sell-form .field input,.sell-form .field textarea,.sell-form .field select{width:100%;border:1px solid #dfe3e6;border-radius:5px;background:#fff;padding:13px 14px;font-size:13px}
+.sell-form .field input:focus,.sell-form .field textarea:focus,.sell-form .field select:focus{border-color:#82b4a7;box-shadow:0 0 0 3px rgba(8,127,104,.08)}
+.sell-section{border-top:1px solid #eceeef;margin-top:24px;padding-top:22px}
+.sell-section h2{font-size:17px;font-weight:750}
+.sell-section>.muted{font-size:12px;line-height:1.55;color:#828a91}
+.sell-submit,.sell-form>.primary{border-radius:5px;background:var(--tm-green);min-height:46px;font-size:13px;font-weight:750}
+.upload-previews img{border-radius:4px}
+.sell-error{border-radius:5px}
+/* Profile and seller storefront. */
+.account-page,.account-subpage,.seller-page,.balance-page{max-width:1120px;padding-top:36px}
+.account-heading{border-bottom:1px solid #eceeef;padding-bottom:24px}
+.account-heading h1,.seller-page h1,.balance-page h1,.account-subpage>h1{font-weight:750;letter-spacing:-1.4px}
+.account-avatar,.seller-avatar{background:#e8f3ef;color:var(--tm-green)}
+.account-section-head h2,.seller-section h2,.balance-page h2{font-size:21px;font-weight:750}
+.account-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.account-action{border:1px solid #e8ebed;border-radius:7px;box-shadow:none;padding:17px}
+.account-action:hover{border-color:#b9d8ce;background:#f8fbfa;box-shadow:none}
+.account-action-icon{background:#edf6f2;color:var(--tm-green);border-radius:7px}
+.account-listing-grid,.seller-listing-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 14px}
+.account-listing{border:0;border-radius:0;background:transparent;overflow:visible}
+.account-listing-photo{aspect-ratio:.79;border-radius:4px;background:#f1f2f3}
+.account-listing-copy{padding:9px 2px;gap:6px}
+.account-listing-title{font-size:12px;min-height:0;font-weight:550}
+.account-listing-copy>b{font-size:15px}
+.account-status{font-size:9px;border-radius:3px}
+.account-balance-link{border-radius:7px;background:#f5f8f6;border-color:#e8eeeb}
+.account-subpage .account-panel,.balance-panel{border-radius:7px;box-shadow:none}
+.account-subpage .account-panel{border-color:#e8ebed}
+.account-row{border-color:#edf0f1}
+.seller-hero{border:1px solid #e8ebed;border-radius:7px;box-shadow:none;padding:28px}
+.seller-avatar{border:1px solid #e1ece7}
+.seller-stats{gap:24px}
+.seller-section{margin:34px 0}
+.seller-review-list{border-color:#e8ebed}
+.seller-review{border-color:#edf0f1;padding:18px 2px}
+.seller-review p{color:#59616a}
+.account-empty{border-radius:6px;background:#f8f9f9;border-color:#e6e9eb}
+/* Inbox and conversation: quiet two-column messaging layout. */
+.inbox-page{max-width:1000px;padding-top:38px}
+.inbox-heading h1{font-size:36px;letter-spacing:-1.3px}
+.inbox-browse-link{border-radius:5px;border-color:#e2e7e5;font-size:12px}
+.inbox-toolbar{border-color:#e9edef}
+.inbox-row{padding:17px 10px;border-bottom:1px solid #edf0f1}
+.inbox-row:hover{background:#f7f9f8}
+.inbox-listing{border-radius:5px}
+.inbox-avatar-mini{background:#e7f2ed;color:var(--tm-green)}
+.inbox-context{background:#edf5f1;color:#367563;border-radius:3px}
+.inbox-empty{border:0;background:#f7f8f8;border-radius:6px}
+.chat-layout{max-width:850px;margin:0 auto;background:#fff;border:1px solid #e7eaec;border-radius:7px;overflow:hidden;box-shadow:0 3px 16px rgba(30,40,36,.035)}
+.chat-header{display:flex;align-items:center;gap:20px;padding:16px 20px;border-bottom:1px solid #eceeef;background:#fff}
+.chat-header>a{font-size:12px;color:var(--tm-green);font-weight:700}
+.chat-person{display:flex;align-items:center;gap:11px}
+.chat-person>img,.chat-person>.avatar-fallback{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;background:#e8f3ef;color:var(--tm-green);display:grid;place-items:center;font-weight:750}
+.chat-person>div{display:grid;gap:3px}
+.chat-person b{font-size:13px}
+.chat-person small{font-size:10px}
+.chat-listing{display:flex;align-items:center;gap:12px;padding:13px 20px;background:#f7f8f8;border-bottom:1px solid #e9edef}
+.chat-listing>img{width:48px;height:56px;object-fit:cover;border-radius:4px;background:#edf0ef}
+.chat-listing-details{display:grid;gap:5px;flex:1;min-width:0}
+.chat-listing-details>span{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-listing-details>b{font-size:13px}
+.chat-listing-details small{font-size:10px;color:#858d94;font-weight:500;margin-left:6px}
+.chat-listing-actions{display:flex;align-items:center;gap:8px}
+.chat-listing-actions .primary,.chat-listing-actions .secondary{font-size:11px;padding:9px 13px;border-radius:4px;white-space:nowrap}
+.chat-offer-form{display:grid;gap:9px;padding:16px 20px;border-bottom:1px solid #e9edef;background:#fbfcfc}
+.chat-offer-form label{font-size:11px;font-weight:700}
+.chat-offer-form input{width:100%;padding:11px;border:1px solid #dfe4e6;border-radius:4px;font-size:12px}
+.chat-offer-form>div{display:flex;gap:8px}
+.chat-offer-form button{font-size:11px;border-radius:4px;padding:9px 13px}
+.chat-messages{display:flex;flex-direction:column;gap:12px;min-height:300px;max-height:620px;overflow:auto;padding:22px 20px;background:#fff}
+.chat-message{max-width:min(78%,520px);padding:10px 12px;border-radius:7px;background:#f1f3f4;align-self:flex-start;overflow-wrap:anywhere}
+.chat-message.mine{align-self:flex-end;background:#e8f4ef}
+.chat-message>small{font-size:10px;color:#78818a;font-weight:650}
+.chat-message>p{font-size:12px;line-height:1.55;margin:5px 0;color:#333b40;white-space:pre-wrap}
+.chat-message>time{display:block;text-align:right;font-size:9px;color:#92999f;margin-top:7px}
+.chat-message .card{border-radius:5px;border:1px solid #e4e9e6;box-shadow:none;background:#fff}
+.chat-message .actions{gap:7px}
+.chat-message .actions button{font-size:11px;padding:9px 12px;border-radius:4px}
+.chat-composer{padding:14px 18px;border-top:1px solid #e9edef;background:#fff}
+.chat-compose-row{display:flex;align-items:flex-end;gap:9px}
+.chat-compose-row textarea{flex:1;min-width:0;min-height:44px;max-height:130px;resize:vertical;border:1px solid #dfe4e6;border-radius:5px;padding:12px;font:inherit;font-size:12px;outline:none}
+.chat-compose-row textarea:focus{border-color:#8db9aa;box-shadow:0 0 0 3px rgba(8,127,104,.07)}
+.chat-send-button{border-radius:5px;padding:12px 18px;font-size:12px}
+.chat-attach-control{position:relative;width:38px;height:40px;flex:0 0 38px;display:grid;place-items:center;border:1px solid #e1e6e4;border-radius:5px;color:var(--tm-green);font-size:20px}
+.chat-attach-control>span{pointer-events:none}
+.chat-attach-control>div{position:absolute;inset:0;opacity:0;overflow:hidden}
+.chat-composer [role=alert]{font-size:11px;color:#a33a2c}
+.chat-attachment-preview{display:flex;align-items:center;gap:10px;padding-top:10px}
+.chat-attachment-preview button{font-size:10px;padding:7px 10px;border-radius:4px}
+.chat-photo{border-radius:4px}
+@media(max-width:1050px){.browse-page .grid,.account-listing-grid,.seller-listing-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){
+ .vinted-nav-inner{width:calc(100% - 30px)}
+ .vinted-categories-inner{width:calc(100% - 30px);gap:20px;min-height:42px}
+ .vinted-categories a{font-size:11px;padding:12px 0}
+ .browse-page{padding-top:25px}
+ .browse-page>h1{font-size:29px!important}
+ .browse-toolbar{display:block}
+ .browse-search{width:100%;gap:7px}
+ .browse-search .primary{padding:11px 15px}
+ .browse-page .grid,.account-listing-grid,.seller-listing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+ .account-actions{grid-template-columns:1fr}
+ .account-heading{align-items:flex-start}
+ .seller-hero{padding:18px;gap:14px}
+ .seller-stats{gap:8px;flex-direction:column}
+ .inbox-page{padding-top:26px}
+ .inbox-heading h1{font-size:32px}
+ .chat-layout{margin:0 -15px;border-left:0;border-right:0;border-radius:0}
+ .chat-header{padding:13px 15px;gap:13px}
+ .chat-listing{padding:11px 15px;flex-wrap:wrap}
+ .chat-listing-actions{width:100%;padding-left:60px}
+ .chat-listing-actions>*{flex:1;text-align:center}
+ .chat-messages{min-height:280px;max-height:calc(100dvh - 360px);padding:16px 13px}
+ .chat-message{max-width:88%}
+ .chat-composer{padding:11px 12px}
+ .chat-compose-row{gap:7px}
+ .chat-compose-row textarea{font-size:12px}
+ .chat-send-button{padding:11px 12px}
+ .sell-page{padding-top:20px}
+ .sell-form{padding:22px 18px}
+}
+@media(max-width:390px){.chat-listing-actions{padding-left:0}.vinted-navlinks{gap:8px}.vinted-navlinks .vinted-sell-link{padding:8px 10px}}
