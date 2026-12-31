@@ -82,9 +82,11 @@ export async function POST(req: NextRequest) {
       `;
       if (payoutStatus !== "paid") {
         await sql`
-          update orders
+          update orders o
           set seller_funds_status='eligible',manual_payout_reference=null
-          where manual_payout_reference=${payout.id} and seller_funds_status='transferred'
+          where o.id::text in(
+            select jsonb_array_elements_text(order_ids) from seller_payouts where stripe_payout_id=${payout.id}
+          )
         `;
       }
     }
