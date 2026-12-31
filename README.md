@@ -35,3 +35,8 @@ Trust Market does not charge buyers or transfer seller funds automatically. Buye
 Promotion requests are paid manually. An administrator activates an approved request for seven days after confirming receipt. Seller carrier preferences control the carrier options shown at checkout. These carrier settings do not book labels or provide carrier tracking automatically.
 
 The buyer protection fee is 4.79% of the agreed item price, including accepted offers. Shipping is calculated by parcel size: Small £4.99, Medium £6.99, Large £9.99.
+
+
+## Photo uploads and messaging
+
+Listing photos, profile pictures and chat image attachments use signed Cloudinary uploads. Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the application environment before enabling uploads. The signing endpoint requires a signed-in user and scopes uploaded images into a user-specific Trust Market folder. Each buyer/seller conversation is a separate listing thread; the inbox shows the other participant's username, profile photo, latest message preview and listing context. Chat supports text and Cloudinary image attachments, with participant-only message reads and writes.
