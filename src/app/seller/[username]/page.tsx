@@ -6,8 +6,8 @@ export default async function SellerProfile({params}:{params:Promise<{username:s
  if(!people.length)notFound();const seller=people[0];
  const [listings,reviews,stats]=await Promise.all([
   sql`select id,title,price_pence,shipping_price_pence,condition,photo_keys from listings where seller_id=${seller.id} and status='active' order by created_at desc limit 60`,
-  sql`select r.id,r.rating,r.comment,r.created_at,coalesce(nullif(u.username,''),u.display_name,'Trust Market member') as reviewer_name,l.title as item_title from reviews r join users u on u.id=r.reviewer_id left join orders o on o.id=r.order_id left join listings l on l.id=o.listing_id where r.reviewee_id=${seller.id} order by r.created_at desc limit 50`,
-  sql`select count(*)::int as review_count,coalesce(avg(rating),0)::numeric(3,2) as average_rating from reviews where reviewee_id=${seller.id}`
+  sql`select r.id,r.rating,r.comment,r.created_at,coalesce(nullif(u.username,''),u.display_name,'Trust Market member') as reviewer_name,l.title as item_title from reviews r join users u on u.id=r.reviewer_id left join orders o on o.id=r.order_id left join listings l on l.id=o.listing_id where r.reviewee_id=${seller.id} and o.seller_id=${seller.id} and r.reviewer_id=o.buyer_id order by r.created_at desc limit 50`,
+  sql`select count(*)::int as review_count,coalesce(avg(rating),0)::numeric(3,2) as average_rating from reviews r join orders o on o.id=r.order_id where r.reviewee_id=${seller.id} and o.seller_id=${seller.id} and r.reviewer_id=o.buyer_id`
  ]);
  const count=Number(stats[0].review_count||0),average=Number(stats[0].average_rating||0);
  return <div className="wrap section seller-page">
