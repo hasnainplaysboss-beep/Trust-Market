@@ -1,4 +1,4 @@
-import {notFound} from "@/app/not-found";
+import {notFound} from "next/navigation";
 import {sql} from "@/lib/db";
 export default async function SellerProfile({params}:{params:Promise<{username:string}>}){
  const {username}=await params;
