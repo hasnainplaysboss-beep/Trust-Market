@@ -40,7 +40,7 @@ export async function POST(req:NextRequest) {
       reference:item.id,
       itemTitle:item.title,
       itemValuePence:Number(item.price_pence),
-      weightGrams:Number(item.weight_grams),parcelSize:item.parcel_size,lengthCm:Number(item.length_cm),widthCm:Number(item.width_cm),heightCm:Number(item.height_cm),
+      weightGrams:Number(item.weight_grams),parcelSize:item.parcel_size,lengthCm:Number(item.length_cm),widthCm:Number(item.width_cm),heightCm:Number(item.height_cm),lengthCm:Number(item.length_cm),widthCm:Number(item.width_cm),heightCm:Number(item.height_cm),
       sender:{name:item.seller_name,email:item.seller_email,line1:item.sender_line1,line2:item.sender_line2,city:item.sender_city,postcode:item.sender_postcode},
       recipient:{name:user.displayName||user.name||"Buyer",email:user.email,line1:item.recipient_line1,line2:item.recipient_line2,city:item.recipient_city,postcode:item.recipient_postcode}
     });
