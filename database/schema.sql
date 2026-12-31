@@ -52,7 +52,7 @@ create table if not exists seller_payouts(
   currency text not null default 'gbp' check(currency='gbp'),
   payout_method text not null check(payout_method in('instant','standard')),
   status text not null default 'pending' check(status in('pending','paid','failed','cancelled')),
-  order_ids uuid[] not null,
+  order_ids jsonb not null check(jsonb_typeof(order_ids)='array'),
   idempotency_key text not null unique,
   created_at timestamptz not null default now(),
   paid_at timestamptz
