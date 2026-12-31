@@ -24,9 +24,9 @@ The buyer pays one Stripe Checkout total containing three line items: item, ship
 
 ## Shipping integration
 
-The intended integration is Shiptheory so Trust Market can connect carrier accounts for Royal Mail, Evri, InPost and DPD through one API. The provider account and each carrier connection must be enabled and tested first. Carrier services, dimensions/weights, sender address and QR/paperless eligibility vary. A carrier label or QR code is shown in chat only after the provider confirms a real booking and returns the relevant document/code. No fake QR codes or tracking references are generated.
+The Shiptheory adapter now retrieves live rates for the buyer's chosen carrier, verifies the selected service and price again before Stripe checkout, and can book a paid order using the seller's saved dispatch address and listing weight. After Shiptheory confirms a booking and returns its real PDF label, the label is stored on the order and shared in the private chat; the seller can then mark the parcel as dispatched. Failed bookings do not create a fake label or tracking number.
 
-Configure `SHIPTHEORY_EMAIL`, `SHIPTHEORY_PASSWORD` and `SHIPTHEORY_PARTNER_TAG` only after a Shiptheory account and partner arrangement are established. The shipping API is not enabled in this code version.
+Set `SHIPTHEORY_EMAIL`, `SHIPTHEORY_PASSWORD` and `SHIPTHEORY_PARTNER_TAG` after creating a Shiptheory account and obtaining the marketplace partner tag. Connect the required carrier accounts and configure optional `SHIPTHEORY_PACKAGE_SMALL_ID`, `SHIPTHEORY_PACKAGE_MEDIUM_ID` and `SHIPTHEORY_PACKAGE_LARGE_ID` values to match package IDs in that account. Each seller must save a dispatch address in Account Settings, and each listing must include its packed weight and dimensions. Carrier service availability and rates depend on the connected account. Shiptheory documents its label response as a base64 PDF; it does not promise a separate paperless QR code for every carrier/service. Trust Market only displays a separate QR code if a provider actually returns one.
 
 ## Seller payouts and legal readiness
 
