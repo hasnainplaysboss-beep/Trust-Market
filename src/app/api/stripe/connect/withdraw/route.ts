@@ -70,8 +70,8 @@ export async function POST() {
       order by o.created_at asc
     `;
     if(!ready.length)return NextResponse.json({error:"Seller funds have been transferred to Stripe, but no new withdrawal batch is available."},{status:409});
-    const orderIds=ready.map((o:{id:string})=>o.id).sort();
-    const amountPence=ready.reduce((sum:number,o:{item_price_pence:number})=>sum+Number(o.item_price_pence),0);
+    const orderIds=ready.map(o=>String(o.id)).sort();
+    const amountPence=ready.reduce<number>((sum,o)=>sum+Number(o.item_price_pence),0);
     const balance=await stripe.balance.retrieve({}, {stripeAccount:accountId});
     const availablePence=balance.available.filter(b=>b.currency==="gbp").reduce((sum,b)=>sum+b.amount,0);
     if(availablePence<amountPence) {
