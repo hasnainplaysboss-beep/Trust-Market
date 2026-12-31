@@ -253,3 +253,23 @@ body{background:#fff;color:#252a27}
  .mobile-nav{padding-top:9px}
  .section{padding-bottom:38px}
 }
+
+.browse-quick-filters{display:flex;align-items:center;gap:9px;overflow-x:auto;padding:2px 0 16px;margin-top:-10px;scrollbar-width:none}
+.browse-quick-filters::-webkit-scrollbar{display:none}
+.browse-filter{flex:0 0 auto;border:1px solid #e7ece9;border-radius:999px;background:#fff;color:#4b554f;padding:9px 16px;font-size:12px;font-weight:650;cursor:pointer}
+.browse-filter:hover,.browse-filter.is-selected{background:#e8f5ef;border-color:#cfe7dc;color:#087f68}
+.browse-empty{border:1px solid #edf1ee;box-shadow:none}
+.browse-page .grid{margin-top:5px}
+.inbox-heading h1{letter-spacing:-1.5px}
+.inbox-toolbar{border-bottom:1px solid #edf0ee}
+.inbox-row{border-bottom:1px solid #f0f3f1;border-radius:0}
+.inbox-product-wrap{border-radius:10px}
+.inbox-avatar-mini{border:2px solid #fff}
+.account-page,.account-subpage{padding-top:32px}
+.account-heading{padding-bottom:22px;border-bottom:1px solid #edf0ee}
+.account-actions{gap:10px}
+.account-action{background:#fff}
+.account-action:hover{background:#f8fbf9}
+.settings-actions{grid-template-columns:1fr}
+.settings-actions .account-action{max-width:680px}
+@media(max-width:760px){.browse-quick-filters{margin-top:-7px;padding-bottom:13px}.browse-filter{padding:8px 14px}.account-heading{padding-bottom:18px}.inbox-row{padding:12px 4px}}
