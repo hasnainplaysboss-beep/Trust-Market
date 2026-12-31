@@ -4,7 +4,7 @@ create extension if not exists pgcrypto;
 alter table conversations alter column order_id drop not null;
 alter table conversations add column if not exists listing_id uuid references listings(id);
 alter table offers add column if not exists message text;
-alter table conversations add constraint conversations_listing_buyer_key unique(listing_id,buyer_id);
+create unique index if not exists conversations_listing_buyer_key on conversations(listing_id,buyer_id);
 
 create table if not exists addresses(
  id uuid primary key default gen_random_uuid(), user_id uuid not null references users(id),
