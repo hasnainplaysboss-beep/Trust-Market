@@ -605,3 +605,42 @@ body{background:#fff;color:var(--tm-text)}
  .sell-form{padding:22px 18px}
 }
 @media(max-width:390px){.chat-listing-actions{padding-left:0}.vinted-navlinks{gap:8px}.vinted-navlinks .vinted-sell-link{padding:8px 10px}}
+
+
+/* Checkout: Vinted-like split purchase flow, with the working Stripe form untouched. */
+.checkout-page{max-width:1120px;padding-top:26px}
+.checkout-back{display:inline-block;margin:0 0 22px;color:#087f68;font-size:12px;font-weight:700}
+.checkout-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:34px;align-items:start}
+.checkout-form-panel{padding:30px 32px;border:1px solid #e7eaec;border-radius:7px;background:#fff}
+.checkout-form-panel h1{font-size:30px;letter-spacing:-1.1px;font-weight:750;margin:9px 0}
+.checkout-intro{font-size:13px;color:#7a838a;line-height:1.55;margin:0 0 25px}
+.checkout-form-panel h3{font-size:16px;margin:20px 0 13px}
+.checkout-form-panel .field{display:grid;gap:9px;margin:13px 0}
+.checkout-form-panel .field select,.checkout-form-panel .field input{width:100%;border:1px solid #dfe4e6;border-radius:5px;padding:12px 13px;background:#fff;font-size:13px}
+.checkout-form-panel details{padding:14px 0;border-top:1px solid #eceeef;border-bottom:1px solid #eceeef}
+.checkout-form-panel summary{font-size:12px;font-weight:750;cursor:pointer;color:#087f68}
+.checkout-form-panel details form{padding-top:10px}
+.checkout-form-panel details form button{border-radius:5px;font-size:12px}
+.checkout-form-panel .notice{font-size:11px;line-height:1.6;border-radius:5px;background:#f2f7f4;color:#557267;margin:19px 0}
+.checkout-form-panel [role=alert]{font-size:12px;color:#a33a2c}
+.checkout-form-panel>div>button.primary{width:100%;min-height:47px;border-radius:5px;background:#087f68;font-size:13px;font-weight:750}
+.checkout-summary{position:sticky;top:135px;padding:23px;border:1px solid #e7eaec;border-radius:7px;background:#f9fafa}
+.checkout-summary h2{font-size:17px;font-weight:750;margin:0 0 18px}
+.checkout-item{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid #e8ebed;margin-bottom:12px}
+.checkout-item>img,.checkout-item-placeholder{width:62px;height:72px;flex:0 0 62px;object-fit:cover;border-radius:4px;background:#edf1ef}
+.checkout-item-placeholder{display:grid;place-items:center;color:#087f68;font-size:15px;font-weight:850}
+.checkout-item>div:last-child{display:grid;gap:6px;min-width:0}
+.checkout-item b{font-size:12px;line-height:1.4}
+.checkout-item small{font-size:10px;color:#899198;text-transform:capitalize}
+.checkout-cost-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;font-size:12px;color:#69727a}
+.checkout-cost-row b{font-size:12px;color:#30383e}
+.checkout-cost-row span small{display:block;font-size:10px;color:#9aa1a7;margin-top:3px}
+.checkout-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e3e7e8;margin-top:8px;padding-top:17px;font-size:13px;font-weight:750}
+.checkout-total strong{font-size:22px;letter-spacing:-.6px}
+.checkout-summary-note{font-size:10px;line-height:1.6;color:#818a91;margin:16px 0}
+.checkout-safe-note{display:flex;align-items:center;gap:10px;padding:12px;background:#edf5f1;border-radius:5px}
+.checkout-safe-note>span{width:23px;height:23px;display:grid;place-items:center;flex:0 0 23px;border-radius:50%;background:#d5eae1;color:#087f68;font-weight:900}
+.checkout-safe-note>div{display:grid;gap:3px}
+.checkout-safe-note b{font-size:10px;color:#356b57}
+.checkout-safe-note small{font-size:9px;color:#6d8278}
+@media(max-width:760px){.checkout-page{padding-top:20px}.checkout-layout{grid-template-columns:1fr;gap:16px}.checkout-form-panel{padding:22px 18px;border-radius:6px}.checkout-form-panel h1{font-size:27px}.checkout-summary{position:static;padding:18px}.checkout-summary{order:-1}}
