@@ -46,7 +46,7 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}) 
       if(!(error instanceof Error)||!error.message.includes("HTTP 404"))throw error;
     }
     if(!details) {
-      const split=(value:string)=>{const parts=value.trim().split(/\\s+/).filter(Boolean);return {firstname:parts[0]||"Trust",lastname:parts.slice(1).join(" ")||"Market"};};
+      const split=(value:string)=>{const parts=value.trim().split(/\s+/).filter(Boolean);return {firstname:parts[0]||"Trust",lastname:parts.slice(1).join(" ")||"Market"};};
       const senderName=split(order.seller_name||"Trust Market seller");
       const recipientName=split(order.buyer_name||"Buyer");
       const weightKg=Number(order.weight_grams)/1000;
