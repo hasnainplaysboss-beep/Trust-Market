@@ -40,7 +40,7 @@ export async function POST() {
         )
         and not exists(
           select 1 from seller_payouts p
-          where p.seller_id=o.seller_id and o.id=any(p.order_ids) and p.status in('pending','paid')
+          where p.seller_id=o.seller_id and p.order_ids @> jsonb_build_array(o.id::text) and p.status in('pending','paid')
         )
       order by o.created_at asc
     `;
@@ -87,13 +87,13 @@ export async function POST() {
     const pending=await sql`
       select id,idempotency_key,stripe_payout_id,status
       from seller_payouts
-      where seller_id=${user.id} and order_ids=${orderIds}::uuid[] and status='pending'
+      where seller_id=${user.id} and order_ids=${JSON.stringify(orderIds)}::jsonb and status='pending'
       order by created_at desc limit 1
     `;
     let ledger=pending[0];
     if(!ledger) {
       const digest=createHash("sha256").update(user.id+":"+orderIds.join(",")).digest("hex");
-      const attempts=await sql`select count(*)::int as count from seller_payouts where seller_id=${user.id} and order_ids=${orderIds}::uuid[]`;
+      const attempts=await sql`select count(*)::int as count from seller_payouts where seller_id=${user.id} and order_ids=${JSON.stringify(orderIds)}::jsonb`;
       const idempotencyKey="trust-market-payout-"+digest+"-"+Number(attempts[0]?.count||0);
       const inserted=await sql`
         insert into seller_payouts(seller_id,amount_pence,payout_method,status,order_ids,idempotency_key)
