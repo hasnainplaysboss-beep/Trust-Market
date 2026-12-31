@@ -73,7 +73,6 @@ export async function POST(req: NextRequest) {
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      payment_method_types: ["card"],
       customer_email: user.email,
       client_reference_id: order.id,
       metadata: {orderId: order.id, listingId: order.listing_id},
