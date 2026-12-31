@@ -7,12 +7,24 @@ import ListingManageMenu from "@/components/listing-manage-menu";
 
 export default async function Listing({params}:{params:Promise<{id:string}>}){
  const{id}=await params;
- const rows=await sql`select l.id,l.seller_id,l.title,l.description,l.price_pence,l.shipping_price_pence,l.condition,l.parcel_size,l.photo_keys,u.username,u.display_name as seller_name,u.avatar_url as seller_avatar from listings l join users u on u.id=l.seller_id where l.id=${id} and l.status='active' limit 1`;
+ const user=await requireUser();
+ const rows=await sql`select l.id,l.seller_id,l.title,l.description,l.price_pence,l.shipping_price_pence,l.condition,l.parcel_size,l.photo_keys,l.status,u.username,u.display_name as seller_name,u.avatar_url as seller_avatar from listings l join users u on u.id=l.seller_id where l.id=${id} and (l.status='active' or (l.status='sold' and l.seller_id=${user?.id??""})) limit 1`;
  if(!rows.length)notFound();
  const x=rows[0];
  const photos=(x.photo_keys||[]) as string[];
- const user=await requireUser();
  const isOwner=Boolean(user&&user.id===x.seller_id);
+ const isSold=x.status==="sold";
+ if(isSold&&!isOwner)notFound();
+ if(isSold)return <main className="item-page sold-item-page">
+  <div className="sold-item-gallery" aria-label="Sold item photos">
+   {photos.length?photos.map((url,i)=><div className={i===0?"sold-item-photo sold-item-photo-main":"sold-item-photo"} key={url}><img src={url} alt={x.title+" photo "+(i+1)}/>{i===0&&<span className="sold-ribbon">SOLD</span>}</div>):<div className="sold-item-photo sold-item-photo-main"><span className="sold-ribbon">SOLD</span></div>}
+  </div>
+  <section className="sold-item-copy">
+   <h1>{x.title}</h1>
+   <p className="sold-item-description">{x.description}</p>
+   <div className="sold-item-price">£{(Number(x.price_pence)/100).toFixed(2)}</div>
+  </section>
+ </main>;
  const accepted=user?await sql`select id,amount_pence from offers where listing_id=${x.id} and buyer_id=${user.id} and status='accepted' order by created_at desc limit 1`:[];
  const acceptedOfferId=accepted[0]?.id as string|undefined;
  const displayPricePence=accepted.length?Number(accepted[0].amount_pence):Number(x.price_pence);
