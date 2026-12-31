@@ -1,6 +1,2 @@
-import { auth } from "@/lib/auth/server";
-export async function requireUser() {
-  const { data, error } = await auth.getSession();
-  if (error || !data?.user) return null;
-  return data.user;
-}
+import {auth} from "@/lib/auth/server";import {sql} from "@/lib/db";
+export async function requireUser(){const{data,error}=await auth.getSession();if(error||!data?.user)return null;const u=data.user;const rows=await sql`insert into users(auth_provider_id,email,display_name) values(${u.id},${u.email},${u.name||u.email}) on conflict(auth_provider_id) do update set email=excluded.email,display_name=excluded.display_name returning id,role,email,display_name`;return {...u,id:rows[0].id,role:rows[0].role,displayName:rows[0].display_name};}
