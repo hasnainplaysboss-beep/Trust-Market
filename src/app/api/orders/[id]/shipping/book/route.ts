@@ -4,7 +4,7 @@ import {requireUser} from "@/lib/session";
 import {shiptheoryRequest} from "@/lib/shiptheory";
 
 export const runtime = "nodejs";
-type ShipmentDetails = {shipment?:{tracking_number?:string;carrier?:string;shipment_cost?:number};label?:string};
+type ShipmentDetails = {shipment?:{status?:string;tracking_number?:string;carrier?:string;shipment_cost?:number};label?:string};
 type BookingResponse = {success?:boolean;message?:string};
 
 export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}) {
