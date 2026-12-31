@@ -18,7 +18,7 @@ export async function POST(req:NextRequest) {
   if(!parsed.success)return NextResponse.json({error:parsed.error.flatten()},{status:400});
 
   const rows=await sql`
-    select l.id,l.title,l.price_pence,l.weight_grams,l.parcel_size,
+    select l.id,l.title,l.price_pence,l.weight_grams,l.parcel_size,l.length_cm,l.width_cm,l.height_cm,
       s.display_name as seller_name,s.email as seller_email,
       sa.line1 as sender_line1,sa.line2 as sender_line2,sa.city as sender_city,sa.postcode as sender_postcode,
       a.line1 as recipient_line1,a.line2 as recipient_line2,a.city as recipient_city,a.postcode as recipient_postcode
@@ -40,7 +40,7 @@ export async function POST(req:NextRequest) {
       reference:item.id,
       itemTitle:item.title,
       itemValuePence:Number(item.price_pence),
-      weightGrams:Number(item.weight_grams),parcelSize:item.parcel_size,
+      weightGrams:Number(item.weight_grams),parcelSize:item.parcel_size,lengthCm:Number(item.length_cm),widthCm:Number(item.width_cm),heightCm:Number(item.height_cm),
       sender:{name:item.seller_name,email:item.seller_email,line1:item.sender_line1,line2:item.sender_line2,city:item.sender_city,postcode:item.sender_postcode},
       recipient:{name:user.displayName||user.name||"Buyer",email:user.email,line1:item.recipient_line1,line2:item.recipient_line2,city:item.recipient_city,postcode:item.recipient_postcode}
     });
