@@ -2,7 +2,7 @@
 import Link from "next/link";
 import {useEffect,useState} from "react";
 type Listing={id:string;title:string;description:string;price_pence:number;shipping_price_pence:number|null;condition:string;parcel_size:string;image_url:string|null};
-const quickSearches=["Women","Men","Kids","Shoes","Bags","Home"];
+const quickSearches=["hoodie","trainers","bag","denim","jacket","homeware"];
 export default function Browse(){
  const[items,setItems]=useState<Listing[]>([]);const[q,setQ]=useState("");const[loading,setLoading]=useState(true);const[error,setError]=useState("");
  async function load(term=""){setLoading(true);setError("");try{const r=await fetch("/api/listings?q="+encodeURIComponent(term),{cache:"no-store"});if(!r.ok)throw new Error("We couldn’t load listings just now. Please try again.");const d=await r.json();setItems(Array.isArray(d.listings)?d.listings:[]);}catch(e){setError(e instanceof Error?e.message:"Something went wrong.");setItems([])}finally{setLoading(false)}}
