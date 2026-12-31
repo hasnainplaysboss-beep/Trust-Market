@@ -1,7 +1,7 @@
 -- Manual seller-arranged postage and split seller balances.
 -- Review this migration against the target Neon branch before applying.
 alter table listings
-  add column if not exists shipping_price_pence integer not null default 0;
+  add column if not exists shipping_price_pence integer;
 
 do $$
 begin
@@ -10,7 +10,7 @@ begin
     where conrelid='listings'::regclass and conname='listings_shipping_price_pence_check'
   ) then
     alter table listings add constraint listings_shipping_price_pence_check
-      check (shipping_price_pence >= 0);
+      check (shipping_price_pence is null or shipping_price_pence >= 0);
   end if;
 end $$;
 
