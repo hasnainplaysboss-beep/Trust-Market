@@ -793,3 +793,10 @@ body{background:#fff;color:var(--tm-text)}
 .account-signout .signout-action{width:100%;text-align:left;font:inherit;cursor:pointer;background:#fff;color:inherit}
 .account-signout .signout-action:disabled{opacity:.65;cursor:wait}
 .account-signout .auth-error{margin-top:10px}
+
+
+/* Admin navigation is only rendered for authenticated admin-role accounts. */
+.vinted-admin-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:42px;color:var(--tm-green)!important;font-size:10px;font-weight:800;line-height:1.1}
+.vinted-admin-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#e8f4ee;color:var(--tm-green);font-size:19px;line-height:1}
+.vinted-admin-link:hover .vinted-admin-icon{background:#d9eee4}
+@media(max-width:760px){.vinted-admin-link{font-size:9px;min-width:34px}.vinted-admin-icon{width:23px;height:23px;font-size:17px}}
