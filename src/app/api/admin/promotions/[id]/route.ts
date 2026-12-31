@@ -1,0 +1,6 @@
+import {NextRequest,NextResponse} from "next/server";
+import {z} from "zod";
+import {sql} from "@/lib/db";
+import {requireUser} from "@/lib/session";
+const schema=z.object({action:z.enum(["activate","reject"])});
+export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}>}){const u=await requireUser();if(!u)return NextResponse.json({error:"Sign in required"},{status:401});if(u.role!=="admin")return NextResponse.json({error:"Admin access required"},{status:403});const {id}=await params;const p=schema.safeParse(await req.json());if(!p.success)return NextResponse.json({error:p.error.flatten()},{status:400});const rows=p.data.action==="activate"?await sql`update promotions set status='active',starts_at=now(),ends_at=now()+interval '7 days' where id=${id} and status='awaiting_manual_payment' returning id`:await sql`update promotions set status='rejected' where id=${id} and status='awaiting_manual_payment' returning id`;if(!rows.length)return NextResponse.json({error:"Promotion request not found or already handled"},{status:404});return NextResponse.json({updated:true,status:p.data.action==="activate"?"active":"rejected"});}
