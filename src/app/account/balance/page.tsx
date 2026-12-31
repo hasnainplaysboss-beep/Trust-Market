@@ -1,4 +1,3 @@
-"use server";
 import {requireUser} from "@/lib/session";
 import {redirect} from "next/navigation";
 import {sql} from "@/lib/db";
