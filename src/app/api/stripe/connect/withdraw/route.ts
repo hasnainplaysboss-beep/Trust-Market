@@ -36,7 +36,7 @@ export async function POST() {
     `;
 
     const pending=await sql`
-      select id,idempotency_key,stripe_payout_id,status,payout_method,amount_pence
+      select id,idempotency_key,stripe_payout_id,status,payout_method,amount_pence,jsonb_array_length(order_ids) as order_count
       from seller_payouts where seller_id=${user.id} and status='pending'
       order by created_at asc limit 1
     `;
@@ -65,7 +65,7 @@ export async function POST() {
       `;
       orderIds=batchOrders.map(o=>String(o.id)).sort();
       amountPence=Number(ledger.amount_pence);
-      if(!batchOrders.length)return NextResponse.json({error:"The existing withdrawal batch is paused because an order is disputed or no longer eligible."},{status:409});
+      if(batchOrders.length!==Number(ledger.order_count))return NextResponse.json({error:"The existing withdrawal batch is paused because an order is disputed or no longer eligible."},{status:409});
     } else {
       batchOrders=await sql`
         select o.id,o.item_price_pence,o.stripe_payment_intent_id,o.stripe_transfer_id
@@ -91,6 +91,15 @@ export async function POST() {
       }
       amountPence=batchOrders.reduce<number>((sum,o)=>sum+Number(o.item_price_pence),0);
     }
+
+    const safeBatch=await sql`
+      select count(*)::int as count from orders o
+      where o.seller_id=${user.id}
+        and o.id::text in(select jsonb_array_elements_text(${JSON.stringify(orderIds)}::jsonb))
+        and o.status='completed' and o.seller_funds_status='eligible'
+        and not exists(select 1 from disputes d where d.order_id=o.id and d.status in('open','under_review','resolved_buyer','refunded'))
+    `;
+    if(Number(safeBatch[0]?.count||0)!==orderIds.length)return NextResponse.json({error:"A dispute or order change paused this withdrawal. No bank payout was sent."},{status:409});
 
     const balance=await stripe.balance.retrieve({}, {stripeAccount:accountId});
     const availablePence=balance.available.filter(b=>b.currency==="gbp").reduce((sum,b)=>sum+b.amount,0);
