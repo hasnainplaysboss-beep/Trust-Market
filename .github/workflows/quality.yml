@@ -1,0 +1,25 @@
+name: Quality checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
+        env:
+          DATABASE_URL: postgres://build:build@localhost:5432/build
+          NEON_AUTH_BASE_URL: https://auth.example.invalid
+          NEON_AUTH_COOKIE_SECRET: ci-only-not-a-secret-ci-only-not-a-secret
+          NEON_AUTH_JWKS_URL: https://auth.example.invalid/.well-known/jwks.json
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
