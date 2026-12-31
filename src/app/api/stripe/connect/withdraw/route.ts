@@ -1,4 +1,5 @@
 import {NextResponse} from "next/server";
+import Stripe from "stripe";
 import {createHash} from "node:crypto";
 import {sql} from "@/lib/db";
 import {requireUser} from "@/lib/session";
@@ -102,7 +103,7 @@ export async function POST() {
       return NextResponse.json({payoutId:ledger.stripe_payout_id,amountPence,method:ledger.payout_method||"standard",status:ledger.status});
     }
 
-    let payout;
+    let payout:Stripe.Payout;
     let method:"instant"|"standard"="instant";
     try {
       payout=await stripe.payouts.create({amount:amountPence,currency:"gbp",method:"instant"},{stripeAccount:accountId,idempotencyKey:ledger.idempotency_key+"-instant"});
