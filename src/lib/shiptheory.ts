@@ -106,7 +106,7 @@ export async function getLiveCarrierRates(input:{
   const recipientName=split(input.recipient.name);
   const weightKg=Number(input.weightGrams)/1000;
   const packageEnv=process.env["SHIPTHEORY_PACKAGE_"+input.parcelSize.toUpperCase()+"_ID"];
-  const packages=packageEnv&&Number.isInteger(Number(packageEnv))?[{id:Number(packageEnv),weight:weightKg}]:undefined;
+  const packages=packageEnv&&Number.isInteger(Number(packageEnv))?[{id:Number(packageEnv),weight:Math.round(weightKg*100)/100}]:undefined;
   const response=await shiptheoryRequest<ShiptheoryRatesResponse>("/rating",{
     method:"POST",
     body:JSON.stringify({
