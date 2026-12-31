@@ -95,7 +95,7 @@ export async function getLiveCarrierRates(input:{
   if(!available.length) throw new Error(carrierDisplayName(input.carrier)+" is not connected for live rating on the shipping account.");
 
   const split=(value:string)=>{
-    const parts=value.trim().split(/\\s+/).filter(Boolean);
+    const parts=value.trim().split(/\s+/).filter(Boolean);
     return {firstname:parts[0]||"Trust",lastname:parts.slice(1).join(" ")||"Market"};
   };
   const senderName=split(input.sender.name);
