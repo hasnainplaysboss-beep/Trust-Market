@@ -131,14 +131,14 @@ export async function POST() {
       payout=await stripe.payouts.create({amount:amountPence,currency:"gbp",method:"standard"},{stripeAccount:accountId,idempotencyKey:ledger.idempotency_key+"-standard"});
     }
 
-    const payoutStatus=payout.status==="paid"?"paid":payout.status==="failed"?"failed":"pending";
+    const payoutStatus=payout.status==="paid"?"paid":payout.status==="failed"?"failed":payout.status==="canceled"?"cancelled":"pending";
     await sql`
       update seller_payouts set stripe_payout_id=${payout.id},amount_pence=${amountPence},
         payout_method=${method},status=${payoutStatus},
         paid_at=case when ${payoutStatus}='paid' then now() else paid_at end
       where id=${ledger.id}
     `;
-    if(payoutStatus==="failed")return NextResponse.json({error:"Stripe could not complete this payout. Your balance remains available to retry.",payoutId:payout.id,status:payout.status},{status:502});
+    if(payoutStatus==="failed"||payoutStatus==="cancelled")return NextResponse.json({error:"Stripe could not complete this payout. Your balance remains available to retry.",payoutId:payout.id,status:payout.status},{status:502});
     for(const orderId of orderIds)await sql`update orders set seller_funds_status='transferred',manual_payout_reference=${payout.id} where id=${orderId} and seller_id=${user.id} and seller_funds_status='eligible'`;
     return NextResponse.json({payoutId:payout.id,amountPence,method,status:payout.status});
   } catch(error) {
