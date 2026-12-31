@@ -23,9 +23,21 @@ export default function CheckoutForm({listingId,offerId}:{listingId:string;offer
     setBusy(true);setError("");
     try {
       const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({listingId,deliveryAddressId:selected,offerId})});
-      const d=await r.json();if(!r.ok)throw new Error(typeof d.error==="string"?d.error:"Could not create order");
-      if(!d.checkoutUrl)throw new Error("Secure checkout link was not returned.");
-      window.location.assign(d.checkoutUrl);
+      const d=await r.json();
+      if(!r.ok) {
+        const detail=typeof d.error==="string"?d.error:
+          Array.isArray(d.error?.formErrors)&&d.error.formErrors.length?d.error.formErrors.join(" "):
+          Object.values(d.error?.fieldErrors||{}).flat().join(" ")||"Could not create order.";
+        throw new Error(detail);
+      }
+      if(typeof d.checkoutUrl!=="string"||!d.checkoutUrl.trim())throw new Error("Secure checkout link was not returned. Your order has not been sent to Stripe.");
+      let checkoutUrl:URL;
+      try {checkoutUrl=new URL(d.checkoutUrl);}
+      catch {throw new Error("Stripe returned an invalid checkout link. Please try again; if this continues, contact support.");}
+      if(checkoutUrl.protocol!=="https:"||checkoutUrl.hostname!=="checkout.stripe.com") {
+        throw new Error("The secure payment link is not a valid Stripe checkout address. Please contact support.");
+      }
+      window.location.assign(checkoutUrl.href);
     } catch(e) {setError(e instanceof Error?e.message:"Checkout failed");}
     finally {setBusy(false);}
   }
