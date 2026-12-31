@@ -765,3 +765,8 @@ body{background:#fff;color:var(--tm-text)}
 .listing-manage-popover button{color:#b43b35}
 .listing-manage-popover button:disabled{opacity:.5;cursor:wait}
 .listing-manage-popover small{padding:7px;font-size:10px;color:#b43b35}
+
+/* Seller-only actions are anchored to the item detail gallery, not account cards. */
+.item-gallery{position:relative}
+.item-gallery>.listing-manage-menu{position:absolute;top:14px;right:14px;z-index:20}
+.item-gallery>.listing-manage-menu>.listing-dots{width:42px;height:42px;font-size:26px}
