@@ -3,12 +3,15 @@ import {z} from "zod";
 import {sql} from "@/lib/db";
 import {requireUser} from "@/lib/session";
 import {stripeClient} from "@/lib/stripe";
+import {getLiveCarrierRates} from "@/lib/shiptheory";
 
 export const runtime = "nodejs";
 
 const schema = z.object({
   listingId: z.string().uuid(),
   carrier: z.enum(["inpost", "royal_mail", "evri", "dpd"]),
+  carrierServiceId: z.number().int().positive(),
+  quotedShippingPence: z.number().int().positive(),
   deliveryAddressId: z.string().uuid(),
   offerId: z.string().uuid().optional()
 });
@@ -51,11 +54,11 @@ export async function POST(req: NextRequest) {
         coalesce((select amount_pence from offers ofr where ofr.id = ${input.offerId ?? null} and ofr.buyer_id = ${user.id} and ofr.status = 'accepted'), price_pence) as agreed_price_pence
     ),
     created as (
-      insert into orders(listing_id, buyer_id, seller_id, delivery_address_id, item_price_pence, shipping_pence, protection_pence, carrier, parcel_size, status, seller_funds_status)
+      insert into orders(listing_id, buyer_id, seller_id, delivery_address_id, item_price_pence, shipping_pence, protection_pence, carrier, carrier_service_id, parcel_size, status, seller_funds_status)
       select id, ${user.id}, seller_id, ${input.deliveryAddressId}, agreed_price_pence,
-        case parcel_size when 'small' then 499 when 'medium' then 699 else 999 end,
+        ${input.quotedShippingPence},
         round(agreed_price_pence * ${BUYER_PROTECTION_BPS} / 10000.0)::integer,
-        ${input.carrier}, parcel_size, 'awaiting_payment', 'pending'
+        ${input.carrier}, ${input.carrierServiceId}, parcel_size, 'awaiting_payment', 'pending'
       from reserved
       returning id, listing_id, item_price_pence, shipping_pence, protection_pence
     )
@@ -67,6 +70,47 @@ export async function POST(req: NextRequest) {
   }
 
   const order = orders[0];
+  const shipmentRows = await sql`
+    select l.title,l.weight_grams,
+      s.display_name as seller_name,s.email as seller_email,
+      sa.line1 as sender_line1,sa.line2 as sender_line2,sa.city as sender_city,sa.postcode as sender_postcode,
+      a.line1 as recipient_line1,a.line2 as recipient_line2,a.city as recipient_city,a.postcode as recipient_postcode
+    from orders o
+    join listings l on l.id=o.listing_id
+    join users s on s.id=o.seller_id
+    left join addresses sa on sa.id=s.shipping_address_id and sa.user_id=s.id
+    join addresses a on a.id=o.delivery_address_id and a.user_id=o.buyer_id
+    where o.id=${order.id}
+    limit 1
+  `;
+  const shipment = shipmentRows[0];
+  if (!shipment?.sender_line1 || !shipment.weight_grams) {
+    await sql`update orders set status='cancelled' where id=${order.id} and status='awaiting_payment'`;
+    await sql`update listings set status='active' where id=${order.listing_id} and status='reserved'`;
+    return NextResponse.json({error:"The seller must save a dispatch address and parcel weight before checkout."},{status:409});
+  }
+  try {
+    const liveRates = await getLiveCarrierRates({
+      carrier: input.carrier,
+      reference: order.listing_id,
+      itemTitle: shipment.title,
+      itemValuePence: Number(order.item_price_pence),
+      weightGrams: Number(shipment.weight_grams),
+      sender: {name:shipment.seller_name,email:shipment.seller_email,line1:shipment.sender_line1,line2:shipment.sender_line2,city:shipment.sender_city,postcode:shipment.sender_postcode},
+      recipient: {name:user.displayName||user.name||"Buyer",email:user.email,line1:shipment.recipient_line1,line2:shipment.recipient_line2,city:shipment.recipient_city,postcode:shipment.recipient_postcode}
+    });
+    const verifiedRate = liveRates.find(rate=>rate.serviceId===input.carrierServiceId);
+    if (!verifiedRate || verifiedRate.pricePence!==input.quotedShippingPence) {
+      await sql`update orders set status='cancelled' where id=${order.id} and status='awaiting_payment'`;
+      await sql`update listings set status='active' where id=${order.listing_id} and status='reserved'`;
+      return NextResponse.json({error:"The live postage price changed or that service is unavailable. Refresh the quotes and try again."},{status:409});
+    }
+  } catch(error) {
+    await sql`update orders set status='cancelled' where id=${order.id} and status='awaiting_payment'`;
+    await sql`update listings set status='active' where id=${order.listing_id} and status='reserved'`;
+    console.error("Shiptheory quote verification failed",error);
+    return NextResponse.json({error:error instanceof Error?error.message:"Could not verify the live postage price."},{status:502});
+  }
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
   const amount = order.item_price_pence + order.shipping_pence + order.protection_pence;
 
