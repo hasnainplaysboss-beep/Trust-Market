@@ -752,3 +752,16 @@ body{background:#fff;color:var(--tm-text)}
   .vinted-brand .brand-word{font-size:18px}
   .vinted-navlinks{gap:7px;font-size:10px}
 }
+
+/* Seller listing actions: three-dot menu on each owned listing card. */
+.account-listing-media{position:relative}
+.account-listing-media .account-listing-photo{display:grid}
+.listing-manage-menu{position:absolute;right:8px;top:8px;z-index:5}
+.listing-dots{width:34px;height:34px;border:1px solid rgba(30,40,36,.12);border-radius:50%;background:rgba(255,255,255,.96);color:#29332e;font-size:23px;line-height:1;letter-spacing:1px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.09);cursor:pointer}
+.listing-dots:hover{background:#edf5f1;color:var(--tm-green)}
+.listing-manage-popover{position:absolute;right:0;top:40px;width:158px;padding:5px;background:#fff;border:1px solid #e5e9e7;border-radius:7px;box-shadow:0 8px 26px rgba(20,35,28,.15);display:grid;gap:2px}
+.listing-manage-popover a,.listing-manage-popover button{display:block;width:100%;padding:10px;text-align:left;background:transparent;border:0;border-radius:4px;color:#303a35;font-size:12px;font-weight:650;cursor:pointer}
+.listing-manage-popover a:hover,.listing-manage-popover button:hover{background:#f1f6f3;color:var(--tm-green)}
+.listing-manage-popover button{color:#b43b35}
+.listing-manage-popover button:disabled{opacity:.5;cursor:wait}
+.listing-manage-popover small{padding:7px;font-size:10px;color:#b43b35}
