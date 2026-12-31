@@ -38,10 +38,6 @@ export async function POST() {
           select 1 from disputes d
           where d.order_id=o.id and d.status in('open','under_review','resolved_buyer','refunded')
         )
-        and not exists(
-          select 1 from seller_payouts p
-          where p.seller_id=o.seller_id and p.order_ids @> jsonb_build_array(o.id::text) and p.status in('pending','paid')
-        )
       order by o.created_at asc
     `;
     if(!eligible.length)return NextResponse.json({error:"There is no confirmed, undisputed seller balance ready to withdraw."},{status:409});
@@ -70,9 +66,6 @@ export async function POST() {
         and not exists(
           select 1 from disputes d where d.order_id=o.id and d.status in('open','under_review','resolved_buyer','refunded')
         )
-        and not exists(
-          select 1 from seller_payouts p where p.seller_id=o.seller_id and o.id=any(p.order_ids) and p.status in('pending','paid')
-        )
       order by o.created_at asc
     `;
     if(!ready.length)return NextResponse.json({error:"Seller funds have been transferred to Stripe, but no new withdrawal batch is available."},{status:409});
@@ -85,9 +78,9 @@ export async function POST() {
     }
 
     const pending=await sql`
-      select id,idempotency_key,stripe_payout_id,status
+      select id,idempotency_key,stripe_payout_id,status,payout_method
       from seller_payouts
-      where seller_id=${user.id} and order_ids=${JSON.stringify(orderIds)}::jsonb and status='pending'
+      where seller_id=${user.id} and order_ids=${JSON.stringify(orderIds)}::jsonb and status in('pending','paid')
       order by created_at desc limit 1
     `;
     let ledger=pending[0];
@@ -97,14 +90,17 @@ export async function POST() {
       const idempotencyKey="trust-market-payout-"+digest+"-"+Number(attempts[0]?.count||0);
       const inserted=await sql`
         insert into seller_payouts(seller_id,amount_pence,payout_method,status,order_ids,idempotency_key)
-        values(${user.id},${amountPence},'standard','pending',${orderIds}::uuid[],${idempotencyKey})
+        values(${user.id},${amountPence},'standard','pending',${JSON.stringify(orderIds)}::jsonb,${idempotencyKey})
         on conflict(idempotency_key) do nothing
         returning id,idempotency_key,stripe_payout_id,status
       `;
       ledger=inserted[0]|| (await sql`select id,idempotency_key,stripe_payout_id,status from seller_payouts where idempotency_key=${idempotencyKey} limit 1`)[0];
     }
     if(!ledger)return NextResponse.json({error:"Could not create a withdrawal record. No payout was sent."},{status:500});
-    if(ledger.stripe_payout_id)return NextResponse.json({payoutId:ledger.stripe_payout_id,amountPence,method:"standard",status:ledger.status});
+    if(ledger.stripe_payout_id) {
+      for(const orderId of orderIds) await sql`update orders set seller_funds_status='transferred',manual_payout_reference=${ledger.stripe_payout_id} where id=${orderId} and seller_id=${user.id} and seller_funds_status='eligible'`;
+      return NextResponse.json({payoutId:ledger.stripe_payout_id,amountPence,method:ledger.payout_method||"standard",status:ledger.status});
+    }
 
     let payout;
     let method:"instant"|"standard"="instant";
