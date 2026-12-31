@@ -13,3 +13,4 @@ alter table promotions alter column status set default 'awaiting_manual_payment'
 alter table users add column if not exists avatar_url text;
 create index if not exists addresses_user_created_idx on addresses(user_id,created_at desc);
 create index if not exists promotions_listing_idx on promotions(listing_id,status,ends_at);
+create table if not exists seller_carriers(id uuid primary key default gen_random_uuid(),seller_id uuid not null references users(id),carrier text not null check(carrier in('inpost','royal_mail','evri','dpd')),enabled boolean not null default true,created_at timestamptz not null default now(),unique(seller_id,carrier));
