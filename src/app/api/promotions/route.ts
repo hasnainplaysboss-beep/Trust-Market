@@ -1,0 +1,7 @@
+import {NextRequest,NextResponse} from "next/server";
+import {z} from "zod";
+import {sql} from "@/lib/db";
+import {requireUser} from "@/lib/session";
+const schema=z.object({listingId:z.string().uuid(),amountPence:z.number().int().positive().max(100000)});
+export async function GET(){const u=await requireUser();if(!u)return NextResponse.json({error:"Sign in required"},{status:401});const rows=await sql`select p.id,p.listing_id,p.amount_pence,p.status,p.starts_at,p.ends_at,l.title from promotions p join listings l on l.id=p.listing_id where p.seller_id=${u.id} order by p.created_at desc limit 50`;return NextResponse.json({promotions:rows});}
+export async function POST(req:NextRequest){const u=await requireUser();if(!u)return NextResponse.json({error:"Sign in required"},{status:401});const p=schema.safeParse(await req.json());if(!p.success)return NextResponse.json({error:p.error.flatten()},{status:400});const l=await sql`select id from listings where id=${p.data.listingId} and seller_id=${u.id} and status='active'`;if(!l.length)return NextResponse.json({error:"Choose one of your active listings"},{status:404});const rows=await sql`insert into promotions(listing_id,seller_id,amount_pence,status) values(${p.data.listingId},${u.id},${p.data.amountPence},'awaiting_manual_payment') returning id`;return NextResponse.json({promotionId:rows[0].id,status:"awaiting_manual_payment",message:"Request saved. Trust Market will review it and confirm payment manually before promotion begins."},{status:201});}
