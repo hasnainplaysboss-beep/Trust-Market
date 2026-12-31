@@ -4,17 +4,8 @@ import {requireUser} from "@/lib/session";
 import {shiptheoryRequest} from "@/lib/shiptheory";
 
 export const runtime = "nodejs";
-
-type BookingResponse = {
-  success?:boolean;
-  status?:string;
-  carrier_result?:{status?:string;tracking?:string;tracking_url?:string;carrier?:string};
-  message?:string;
-};
-type ShipmentDetails = {
-  shipment?:{status?:string;tracking_number?:string;carrier?:string;shipment_cost?:number};
-  label?:string;
-};
+type ShipmentDetails = {shipment?:{tracking_number?:string;carrier?:string;shipment_cost?:number};label?:string};
+type BookingResponse = {success?:boolean;message?:string};
 
 export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}) {
   const user=await requireUser();
@@ -25,4 +16,81 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}) 
       o.shipping_provider_reference,o.carrier_label_base64,o.tracking_number,
       l.title,l.weight_grams,l.parcel_size,
       s.display_name as seller_name,s.email as seller_email,
-      sa.line1 as sender_line1,sa.line2 as sender_line2,ýÍ¹¥ÑäÌÍ¹É}¥Ñä±Í¹Á½ÍÑ½ÌÍ¹É}Á½ÍÑ½°(¹¥ÍÁ±å}¹µÌÕåÉ}¹µ±¹µ¥°ÌÕåÉ}µ¥°°(¹±¥¹ÄÌÉ¥Á¥¹Ñ}±¥¹Ä±¹±¥¹ÈÌÉ¥Á¥¹Ñ}±¥¹È±¹¥ÑäÌÉ¥Á¥¹Ñ}¥Ñä±¹Á½ÍÑ½ÌÉ¥Á¥¹Ñ}Á½ÍÑ½(É½´½ÉÉÌ¼(©½¥¸±¥ÍÑ¥¹Ì°½¸°¹¥õ¼¹±¥ÍÑ¥¹}¥(©½¥¸ÕÍÉÌÌ½¸Ì¹¥õ¼¹Í±±É}¥(±Ð©½¥¸ÉÍÍÌÍ½¸Í¹¥õÌ¹Í¡¥ÁÁ¥¹}ÉÍÍ}¥¹Í¹ÕÍÉ}¥õÌ¹¥(©½¥¸ÕÍÉÌ½¸¹¥õ¼¹ÕåÉ}¥(©½¥¸ÉÍÍÌ½¸¹¥õ¼¹±¥ÙÉå}ÉÍÍ}¥¹¹ÕÍÉ}¥õ¼¹ÕåÉ}¥(Ý¡É¼¹¥ôí¥ô¹¼¹Í±±É}¥ôíÕÍÈ¹¥ô(±¥µ¥ÐÄ(ì(¥ É½ÝÌ¹±¹Ñ ¥ÉÑÕÉ¸9áÑIÍÁ½¹Í¹©Í½¸¡íÉÉ½Èè=ÉÈ¹½Ð½Õ¹¸ô±íÍÑÑÕÌèÐÀÑô¤ì(½¹ÍÐ½ÉÈõÉ½ÝÍlÁtì(¥ lÁ¥°±±}ÉÑt¹¥¹±ÕÌ¡½ÉÈ¹ÍÑÑÕÌ¤¥ÉÑÕÉ¸9áÑIÍÁ½¹Í¹©Í½¸¡íÉÉ½ÈèQ¡½ÉÈµÕÍÐÁ¥½ÉÉÉ¥È±°¸½½­¸ô±íÍÑÑÕÌèÐÀåô¤ì(¥ ½ÉÈ¹ÉÉ¥É}ÍÉÙ¥}¥¥ÉÑÕÉ¸9áÑIÍÁ½¹Í¹©Í½¸¡íÉÉ½ÈèQ¡¥Ì½ÉÈ¡Ì¹¼Í±ÑÉÉ¥ÈÍÉÙ¥¸Í¬Ñ¡ÕåÈÑ¼ÉÉÍ ¡­½ÕÐ¸ô±íÍÑÑÕÌèÐÀåô¤ì(¥ ½ÉÈ¹Í¹É}±¥¹Åñð½ÉÈ¹Ý¥¡Ñ}ÉµÌ¥ÉÑÕÉ¸9áÑIÍÁ½¹Í¹©Í½¸¡íÉÉ½ÈèMÙ¥ÍÁÑ ÉÍÌ¹ÁÉ°Ý¥¡Ð½É½½­¥¹Í¡¥ÁÁ¥¹¸ô±íÍÑÑÕÌèÐÀåô¤ì(¥¡½ÉÈ¹ÉÉ¥É}±±}ÍØÐ¥ÉÑÕÉ¸9áÑIÍÁ½¹Í¹©Í½¸¡í½½­éÑÉÕ±ÑÉ­¥¹9ÕµÈé½ÉÈ¹ÑÉ­¥¹}¹ÕµÈ±±±UÉ°è½Á¤½½ÉÉÌ¼­¥¬½Í¡¥ÁÁ¥¹½±°±±Éå	½½­éÑÉÕô¤ì((½¹ÍÐÉÉ¹õ½ÉÈ¹Í¡¥ÁÁ¥¹}ÁÉ½Ù¥É}ÉÉ¹ñð Q4­MÑÉ¥¹¡½ÉÈ¹¥¤¹ÉÁ±±° ´°¤¹Í±¥ À°ÈÀ¤¤ì(¥ ½ÉÈ¹Í¡¥ÁÁ¥¹}ÁÉ½Ù¥É}ÉÉ¹¤ì(Ý¥ÐÍÅ±ÕÁÑ½ÉÉÌÍÐÍ¡¥ÁÁ¥¹}ÁÉ½Ù¥É}ÉÉ¹ôíÉÉ¹ôÝ¡É¥ôí¥ô¹Í±±É}¥ôíÕÍÈ¹¥ô¹Í¡¥ÁÁ¥¹}ÁÉ½Ù¥É}ÉÉ¹¥Ì¹Õ±±ì(ô((ÑÉäì(±ÐÑ¥±ÌéM¡¥Áµ¹ÑÑ¥±Íñ¹Õ±°õ¹Õ±°ì(ÑÉäì(Ñ¥±ÌõÝ¥ÐÍ¡¥ÁÑ¡½ÉåIÅÕÍÐñM¡¥Áµ¹ÑÑ¥±Ìø ½Í¡¥Áµ¹ÑÌ¼­¹½UI%½µÁ½¹¹Ð¡ÉÉ¹¤¤ì(ôÑ ¡ÉÉ½È¤ì(¥ ¡ÉÉ½È¥¹ÍÑ¹½ÉÉ½È¥ñðÉÉ½È¹µÍÍ¹¥¹±ÕÌ !QQ@ÐÀÐ¤¥Ñ¡É½ÜÉÉ½Èì(ô((¥ Ñ¥±Ì¤ì(½¹ÍÐÍÁ±¥Ðô¡Ù±ÕéÍÑÉ¥¹¤ôùì(½¹ÍÐÁÉÑÌõÙ±Õ¹ÑÉ¥´ ¤¹ÍÁ±¥Ð ½qÌ¬¼¤¹¥±ÑÈ¡	½½±¸¤ì(ÉÑÕÉ¸í¥ÉÍÑ¹µéÁÉÑÍlÁuñðQÉÕÍÐ±±ÍÑ¹µéÁÉÑÌ¹Í±¥ Ä¤¹©½¥¸ ¥ñð5É­Ðôì(ôì(½¹ÍÐÍ¹É9µõÍÁ±¥Ð¡½ÉÈ¹Í±±É}¹µñðQÉÕÍÐ5É­ÐÍ±±È¤ì(½¹ÍÐÉ¥Á¥¹Ñ9µõÍÁ±¥Ð¡½ÉÈ¹ÕåÉ}¹µñð	ÕåÈ¤ì(½¹ÍÐÝ¥¡Ñ-õ9ÕµÈ¡½ÉÈ¹Ý¥¡Ñ}ÉµÌ¤¼ÄÀÀÀì(½¹ÍÐÁ­¹ØõÁÉ½ÍÌ¹¹ÙlM!%AQ!=Ie}A-|­MÑÉ¥¹¡½ÉÈ¹ÁÉ±}Í¥é¤¹Ñ½UÁÁÉÍ ¤¬}%tì(½¹ÍÐÁ­ÌõÁ­¹Ø9ÕµÈ¹¥Í%¹ÑÈ¡9ÕµÈ¡Á­¹Ø¤¤ýmí¥é9ÕµÈ¡Á­¹Ø¤±Ý¥¡ÐéÝ¥¡Ñ-õtéÕ¹¥¹ì(½¹ÍÐ½½­õÝ¥ÐÍ¡¥ÁÑ¡½ÉåIÅÕÍÐñ	½½­¥¹IÍÁ½¹Íø ½Í¡¥Áµ¹ÑÌ±ì(µÑ¡½èA=MP°(½äé)M=8¹ÍÑÉ¥¹¥ä¡ì(ÉÉ¹°(ÉÉ¹Èé½ÉÈ¹¥°(±¥ÙÉå}ÍÉÙ¥é9ÕµÈ¡½ÉÈ¹ÉÉ¥É}ÍÉÙ¥}¥¤°(Í¡¥Áµ¹Ñ}Ñ¥°éì(Ý¥¡ÐéÝ¥¡Ñ-±ÁÉ±ÌèÄ±Ù±Õé9ÕµÈ¡½ÉÈ¹¥Ñµ}ÁÉ¥}Á¹¤¼ÄÀÀ°(Í¡¥ÁÁ¥¹}ÁÉ¥é9ÕµÈ¡½ÉÈ¹Í¡¥ÁÁ¥¹}Á¹¤¼ÄÀÀ±ÕÉÉ¹å}½è	@(ô°(Í¹Èéì(¥ÉÍÑ¹µéÍ¹É9µ¹¥ÉÍÑ¹µ±±ÍÑ¹µéÍ¹É9µ¹±ÍÑ¹µ°(ÉÍÍ}±¥¹|Äé½ÉÈ¹Í¹É}±¥¹Ä±ÉÍÍ}±¥¹|Èé½ÉÈ¹Í¹É}±¥¹ÉññÕ¹¥¹°(¥Ñäé½ÉÈ¹Í¹É}¥Ñä±Á½ÍÑ½é½ÉÈ¹Í¹É}Á½ÍÑ½±½Õ¹ÑÉäè±µ¥°é½ÉÈ¹Í±±É}µ¥°(ô°(É¥Á¥¹Ðéì(¥ÉÍÑ¹µéÉ¥Á¥¹Ñ9µ¹¥ÉÍÑ¹µ±±ÍÑ¹µéÉ¥Á¥¹Ñ9µ¹±ÍÑ¹µ°(ÉÍÍ}±¥¹|Äé½ÉÈ¹É¥Á¥¹Ñ}±¥¹Ä±ÉÍÍ}±¥¹|Èé½ÉÈ¹É¥Á¥¹Ñ}±¥¹ÉññÕ¹¥¹°(¥Ñäé½ÉÈ¹É¥Á¥¹Ñ}¥Ñä±Á½ÍÑ½é½ÉÈ¹É¥Á¥¹Ñ}Á½ÍÑ½±½Õ¹ÑÉäè±µ¥°é½ÉÈ¹ÕåÉ}µ¥°(ô°(ÁÉ½ÕÑÌémí¹µé½ÉÈ¹Ñ¥Ñ±±Í­Ôé½ÉÈ¹¥±ÅÑäèÄ±Ù±Õé9ÕµÈ¡½ÉÈ¹¥Ñµ}ÁÉ¥}Á¹¤¼ÄÀÀ±Ý¥¡ÐéÝ¥¡Ñ-õt°(¸¸¸¡Á­ÌýíÁ­Íôéíô¤(ô¤(ô¤ì(¥ ½½­¹ÍÕÍÌ¥Ñ¡É½Ü¹ÜÉÉ½È¡½½­¹µÍÍñðQ¡ÉÉ¥È¥¹½Ð½¹¥É´Ñ¡Í¡¥Áµ¹Ð½½­¥¹¸¤ì(Ñ¥±ÌõÝ¥ÐÍ¡¥ÁÑ¡½ÉåIÅÕÍÐñM¡¥Áµ¹ÑÑ¥±Ìø ½Í¡¥Áµ¹ÑÌ¼­¹½UI%½µÁ½¹¹Ð¡ÉÉ¹¤¤ì(ô((½¹ÍÐ±°õÑ¥±Ì¹±°ì(½¹ÍÐÑÉ­¥¹õÑ¥±Ì¹Í¡¥Áµ¹Ðü¹ÑÉ­¥¹}¹ÕµÉññ½ÉÈ¹ÑÉ­¥¹}¹ÕµÈì(¥ ±°¤ì(ÉÑÕÉ¸9áÑIÍÁ½¹Í¹©Í½¸¡í½½­éÑÉÕ±±±A¹¥¹éÑÉÕ±ÑÉ­¥¹9ÕµÈéÑÉ­¥¹ññ¹Õ±°±µÍÍèQ¡ÉÉ¥È½½­¥¹á¥ÍÑÌ°ÕÐ¥ÑÌA±°¥Ì¹½ÐÙ¥±±åÐ¸IÑÉä±°ÉÑÉ¥Ù°Í¡½ÉÑ±ä¸ô±íÍÑÑÕÌèÈÀÉô¤ì(ô((½¹ÍÐ½ÍÑA¹õÑåÁ½Ñ¥±Ì¹Í¡¥Áµ¹Ðü¹Í¡¥Áµ¹Ñ}½ÍÐôôô¹ÕµÈý5Ñ ¹É½Õ¹¡Ñ¥±Ì¹Í¡¥Áµ¹Ð¹Í¡¥Áµ¹Ñ}½ÍÐ¨ÄÀÀ¤é¹Õ±°ì(Ý¥ÐÍÅ±(ÕÁÑ½ÉÉÌ(ÍÐÉÉ¥É}±±}ÍØÐôí±±ô°(ÉÉ¥É}±±}µ¥µôÁÁ±¥Ñ¥½¸½Á°(ÉÉ¥É}±±}¥ôíÉÉ¹ô°(ÑÉ­¥¹}¹ÕµÈôíÑÉ­¥¹ññ¹Õ±±ô°(ÉÉ¥É}½ÍÑ}Á¹ôí½ÍÑA¹ô°(ÉÉ¥É}±±}½½­}Ðõ½±Í¡ÉÉ¥É}±±}½½­}Ð±¹½Ü ¤¤°(ÍÑÑÕÌô±±}ÉÑ(Ý¡É¥ôí¥ô¹Í±±É}¥ôíÕÍÈ¹¥ô¹ÍÑÑÕÌ¥¸ Á¥°±±}ÉÑ¤(ì(½¹ÍÐ½¹ÙÉÍÑ¥½¹ÌõÝ¥ÐÍÅ±Í±Ð¥É½´½¹ÙÉÍÑ¥½¹ÌÝ¡É½ÉÉ}¥ôí¥ô±¥µ¥ÐÅì(¥¡½¹ÙÉÍÑ¥½¹Ì¹±¹Ñ ¤ì(½¹ÍÐ±±UÉ°ô½Á¤½½ÉÉÌ¼­¥¬½Í¡¥ÁÁ¥¹½±°ì(Ý¥ÐÍÅ±(¥¹ÍÉÐ¥¹Ñ¼µÍÍÌ¡½¹ÙÉÍÑ¥½¹}¥±Í¹É}¥±½ä±ÑÑ¡µ¹Ñ}ÕÉ°±µÍÍ}ÑåÁ¤(Í±Ðí½¹ÙÉÍÑ¥½¹ÍlÁt¹¥ô±¹Õ±°°(ìÉÉ¥È±°Éä¸½Ý¹±½Ñ¡¬¡Ñ¥±Ì¹Í¡¥Áµ¹Ðü¹ÉÉ¥Éññ½ÉÈ¹ÉÉ¥È¤¬Á½ÍÑ±°¸QÉ­¥¹è¬¡ÑÉ­¥¹ñðÁ¹¥¹¥ô°(í±±UÉ±ô°ÍåÍÑ´(Ý¡É¹½Ðá¥ÍÑÌ (Í±ÐÄÉ½´µÍÍÌÝ¡É½¹ÙÉÍÑ¥½¹}¥ôí½¹ÙÉÍÑ¥½¹ÍlÁt¹¥ô¹ÑÑ¡µ¹Ñ}ÕÉ°ôí±±UÉ±ô(¤(ì(ô(ÉÑÕÉ¸9áÑIÍÁ½¹Í¹©Í½¸¡í½½­éÑÉÕ±ÑÉ­¥¹9ÕµÈéÑÉ­¥¹ññ¹Õ±°±±±UÉ°è½Á¤½½ÉÉÌ¼­¥¬½Í¡¥ÁÁ¥¹½±°±ÉÉ¥ÈéÑ¥±Ì¹Í¡¥Áµ¹Ðü¹ÉÉ¥Éññ½ÉÈ¹ÉÉ¥È±½ÍÑA¹ô¤ì(ôÑ ¡ÉÉ½È¤ì(½¹Í½±¹ÉÉ½È ÉÉ¥È½½­¥¹¥±±ÉÉ½È¤ì(ÉÑÕÉ¸9áÑIÍÁ½¹Í¹©Í½¸¡íÉÉ½ÈéÉÉ½È¥¹ÍÑ¹½ÉÉ½ÈýÉÉ½È¹µÍÍèÉÉ¥È½½­¥¹¥±¸9¼±°ÝÌµÉ­ÌÉÑ¸ô±íÍÑÑÕÌèÔÀÉô¤ì(ô)ô(ÿÿÿ
+      sa.line1 as sender_line1,sa.line2 as sender_line2,sa.city as sender_city,sa.postcode as sender_postcode,
+      b.display_name as buyer_name,b.email as buyer_email,
+      a.line1 as recipient_line1,a.line2 as recipient_line2,a.city as recipient_city,a.postcode as recipient_postcode
+    from orders o
+    join listings l on l.id=o.listing_id
+    join users s on s.id=o.seller_id
+    left join addresses sa on sa.id=s.shipping_address_id and sa.user_id=s.id
+    join users b on b.id=o.buyer_id
+    join addresses a on a.id=o.delivery_address_id and a.user_id=o.buyer_id
+    where o.id=${id} and o.seller_id=${user.id}
+    limit 1
+  `;
+  if(!rows.length)return NextResponse.json({error:"Order not found."},{status:404});
+  const order=rows[0];
+  if(!["paid","label_created"].includes(order.status))return NextResponse.json({error:"The order must be paid before a carrier label can be booked."},{status:409});
+  if(!order.carrier_service_id)return NextResponse.json({error:"No carrier service is attached to this order."},{status:409});
+  if(!order.sender_line1||!order.weight_grams)return NextResponse.json({error:"Save a dispatch address and parcel weight before booking shipping."},{status:409});
+  if(order.carrier_label_base64)return NextResponse.json({booked:true,trackingNumber:order.tracking_number,labelUrl:"/api/orders/"+id+"/shipping/label",alreadyBooked:true});
+
+  const reference=order.shipping_provider_reference||("TM"+String(order.id).replaceAll("-","").slice(0,20));
+  if(!order.shipping_provider_reference)await sql`update orders set shipping_provider_reference=${reference} where id=${id} and seller_id=${user.id} and shipping_provider_reference is null`;
+
+  try {
+    let details:ShipmentDetails|null=null;
+    try {
+      details=await shiptheoryRequest<ShipmentDetails>("/shipments/"+encodeURIComponent(reference));
+    } catch(error) {
+      if(!(error instanceof Error)||!error.message.includes("HTTP 404"))throw error;
+    }
+    if(!details) {
+      const split=(value:string)=>{const parts=value.trim().split(/\\s+/).filter(Boolean);return {firstname:parts[0]||"Trust",lastname:parts.slice(1).join(" ")||"Market"};};
+      const senderName=split(order.seller_name||"Trust Market seller");
+      const recipientName=split(order.buyer_name||"Buyer");
+      const weightKg=Number(order.weight_grams)/1000;
+      const packageEnv=process.env["SHIPTHEORY_PACKAGE_"+String(order.parcel_size).toUpperCase()+"_ID"];
+      const packages=packageEnv&&Number.isInteger(Number(packageEnv))?[{id:Number(packageEnv),weight:weightKg}]:undefined;
+      const booked=await shiptheoryRequest<BookingResponse>("/shipments",{
+        method:"POST",
+        body:JSON.stringify({
+          reference,reference2:order.id,delivery_service:Number(order.carrier_service_id),
+          shipment_detail:{weight:weightKg,parcels:1,value:Number(order.item_price_pence)/100,shipping_price:Number(order.shipping_pence)/100,currency_code:"GBP"},
+          sender:{firstname:senderName.firstname,lastname:senderName.lastname,address_line_1:order.sender_line1,address_line_2:order.sender_line2||undefined,city:order.sender_city,postcode:order.sender_postcode,country:"GB",email:order.seller_email},
+          recipient:{firstname:recipientName.firstname,lastname:recipientName.lastname,address_line_1:order.recipient_line1,address_line_2:order.recipient_line2||undefined,city:order.recipient_city,postcode:order.recipient_postcode,country:"GB",email:order.buyer_email},
+          products:[{name:order.title,sku:order.id,qty:1,value:Number(order.item_price_pence)/100,weight:weightKg}],
+          ...(packages?{packages}:{})
+        })
+      });
+      if(!booked.success)throw new Error(booked.message||"The carrier did not confirm the shipment booking.");
+      details=await shiptheoryRequest<ShipmentDetails>("/shipments/"+encodeURIComponent(reference));
+    }
+
+    const label=details.label;
+    const tracking=details.shipment?.tracking_number||order.tracking_number;
+    if(!label)return NextResponse.json({booked:true,labelPending:true,trackingNumber:tracking||null,message:"The carrier booking exists, but its PDF label is not available yet. Retry label retrieval shortly."},{status:202});
+
+    const costPence=typeof details.shipment?.shipment_cost==="number"?Math.round(details.shipment.shipment_cost*100):null;
+    await sql`
+      update orders set carrier_label_base64=${label},carrier_label_mime='application/pdf',
+        carrier_label_id=${reference},tracking_number=${tracking||null},carrier_cost_pence=${costPence},
+        carrier_label_booked_at=coalesce(carrier_label_booked_at,now()),status='label_created'
+      where id=${id} and seller_id=${user.id} and status in('paid','label_created')
+    `;
+    const conversations=await sql`select id from conversations where order_id=${id} limit 1`;
+    if(conversations.length) {
+      const labelUrl="/api/orders/"+id+"/shipping/label";
+      const body="Carrier label ready. Download the "+(details.shipment?.carrier||order.carrier)+" postage label. Tracking: "+(tracking||"pending");
+      await sql`
+        insert into messages(conversation_id,sender_id,body,attachment_url,message_type)
+        select ${conversations[0].id},null,${body},${labelUrl},'system'
+        where not exists(select 1 from messages where conversation_id=${conversations[0].id} and attachment_url=${labelUrl})
+      `;
+    }
+    return NextResponse.json({booked:true,trackingNumber:tracking||null,labelUrl:"/api/orders/"+id+"/shipping/label",carrier:details.shipment?.carrier||order.carrier,costPence});
+  } catch(error) {
+    console.error("Carrier booking failed",error);
+    return NextResponse.json({error:error instanceof Error?error.message:"Carrier booking failed. No label was marked as created."},{status:502});
+  }
+}
