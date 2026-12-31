@@ -44,7 +44,7 @@ export async function shiptheoryRequest<T>(path:string, init:RequestInit = {}):P
   const body = await response.json() as T & {error?:unknown;message?:string};
   if (!response.ok) {
     const detail = typeof body.message === "string" ? body.message : "The shipping provider rejected the request.";
-    throw new Error(detail);
+    throw new Error("Shiptheory HTTP "+response.status+": "+detail);
   }
   return body;
 }
