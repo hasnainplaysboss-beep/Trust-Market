@@ -84,6 +84,7 @@ export async function getLiveCarrierRates(input:{
   itemTitle:string;
   itemValuePence:number;
   weightGrams:number;
+  parcelSize:string;
   sender:ShippingAddress;
   recipient:ShippingAddress;
 }) {
@@ -101,6 +102,8 @@ export async function getLiveCarrierRates(input:{
   const senderName=split(input.sender.name);
   const recipientName=split(input.recipient.name);
   const weightKg=Number(input.weightGrams)/1000;
+  const packageEnv=process.env["SHIPTHEORY_PACKAGE_"+input.parcelSize.toUpperCase()+"_ID"];
+  const packages=packageEnv&&Number.isInteger(Number(packageEnv))?[{id:Number(packageEnv),weight:weightKg}]:undefined;
   const response=await shiptheoryRequest<ShiptheoryRatesResponse>("/rating",{
     method:"POST",
     body:JSON.stringify({
@@ -118,7 +121,8 @@ export async function getLiveCarrierRates(input:{
         address_line_1:input.sender.line1,address_line_2:input.sender.line2||undefined,
         city:input.sender.city,postcode:input.sender.postcode,country:"GB",email:input.sender.email
       },
-      products:[{name:input.itemTitle,sku:input.reference,qty:1,value:Number(input.itemValuePence)/100,weight:weightKg}]
+      products:[{name:input.itemTitle,sku:input.reference,qty:1,value:Number(input.itemValuePence)/100,weight:weightKg}],
+      ...(packages?{packages}:{})
     })
   });
   return (response.live_rates||[])
