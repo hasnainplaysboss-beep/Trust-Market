@@ -24,7 +24,7 @@ export async function POST(req:NextRequest) {
     with reserved as (
       update listings
       set status='reserved'
-      where id=${input.listingId} and status='active' and seller_id<>${user.id}
+      where id=${input.listingId} and status='active' and shipping_price_pence is not null and seller_id<>${user.id}
         and (
           ${input.offerId??null}::uuid is null
           or exists(select 1 from offers ofr where ofr.id=${input.offerId??null} and ofr.listing_id=listings.id and ofr.buyer_id=${user.id} and ofr.status='accepted')
