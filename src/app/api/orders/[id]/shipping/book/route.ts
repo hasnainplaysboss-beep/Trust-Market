@@ -14,7 +14,7 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}) 
   const rows=await sql`
     select o.id,o.status,o.carrier,o.carrier_service_id,o.shipping_pence,o.item_price_pence,
       o.shipping_provider_reference,o.carrier_label_base64,o.tracking_number,
-      l.title,l.weight_grams,l.parcel_size,
+      l.title,l.weight_grams,l.parcel_size,l.length_cm,l.width_cm,l.height_cm,
       s.display_name as seller_name,s.email as seller_email,
       sa.line1 as sender_line1,sa.line2 as sender_line2,sa.city as sender_city,sa.postcode as sender_postcode,
       b.display_name as buyer_name,b.email as buyer_email,
@@ -59,7 +59,7 @@ export async function POST(_req:Request,{params}:{params:Promise<{id:string}>}) 
           shipment_detail:{weight:weightKg,parcels:1,value:Number(order.item_price_pence)/100,shipping_price:Number(order.shipping_pence)/100,currency_code:"GBP"},
           sender:{firstname:senderName.firstname,lastname:senderName.lastname,address_line_1:order.sender_line1,address_line_2:order.sender_line2||undefined,city:order.sender_city,postcode:order.sender_postcode,country:"GB",email:order.seller_email},
           recipient:{firstname:recipientName.firstname,lastname:recipientName.lastname,address_line_1:order.recipient_line1,address_line_2:order.recipient_line2||undefined,city:order.recipient_city,postcode:order.recipient_postcode,country:"GB",email:order.buyer_email},
-          products:[{name:order.title,sku:order.id,qty:1,value:Number(order.item_price_pence)/100,weight:weightKg}],
+          products:[{name:order.title,sku:order.id,qty:1,value:Number(order.item_price_pence)/100,weight:weightKg,length:order.length_cm,width:order.width_cm,height:order.height_cm}],
           ...(packages?{packages}:{})
         })
       });
