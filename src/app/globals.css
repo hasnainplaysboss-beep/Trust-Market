@@ -676,3 +676,79 @@ body{background:#fff;color:var(--tm-text)}
  .vinted-brand{margin-right:4px}
  .vinted-navlinks{gap:12px}
 }
+
+
+/* Final header correction: reserve a fixed, readable space for the complete brand. */
+.topbar.vinted-topbar>.vinted-nav-inner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(28px,5vw,76px);
+  min-height:84px;
+  width:min(1360px,calc(100% - 64px));
+}
+.vinted-brand{
+  display:inline-flex;
+  align-items:center;
+  flex:0 0 auto;
+  gap:11px;
+  min-width:max-content;
+  margin:0 auto 0 0;
+  white-space:nowrap;
+}
+.vinted-brand .brand-mark{
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  border-radius:10px;
+  font-size:23px;
+  font-weight:900;
+}
+.vinted-brand .brand-word{
+  display:inline-block;
+  flex:0 0 auto;
+  font-size:25px;
+  line-height:1;
+  letter-spacing:-1.25px;
+  white-space:nowrap;
+}
+.vinted-navlinks{
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:flex-end;
+  gap:clamp(18px,2.4vw,32px);
+  margin-left:auto;
+  white-space:nowrap;
+}
+.vinted-navlinks a[href="/account"] small,
+.vinted-navlinks a[href="/account"] .muted,
+.vinted-navlinks a[href="/account"] [aria-hidden="true"],
+.vinted-navlinks a[href="/account"] .nav-caption,
+.vinted-navlinks a[href="/account"] .account-caption,
+.vinted-navlinks a[href="/account"] .subtitle,
+.vinted-navlinks a[href="/account"] .description{
+  display:none!important;
+}
+.vinted-navlinks small,
+.vinted-navlinks .muted,
+.vinted-navlinks .nav-caption,
+.vinted-navlinks .account-caption,
+.vinted-navlinks .subtitle,
+.vinted-navlinks .description{display:none!important}
+@media(max-width:760px){
+  .topbar.vinted-topbar>.vinted-nav-inner{
+    width:calc(100% - 28px);
+    min-height:66px;
+    gap:12px;
+    flex-wrap:nowrap;
+  }
+  .vinted-brand{gap:7px;margin-right:auto}
+  .vinted-brand .brand-mark{width:32px;height:32px;flex-basis:32px;font-size:20px}
+  .vinted-brand .brand-word{font-size:20px;letter-spacing:-.9px}
+  .vinted-navlinks{gap:10px;margin-left:8px;font-size:11px}
+}
+@media(max-width:360px){
+  .vinted-brand .brand-word{font-size:18px}
+  .vinted-navlinks{gap:7px;font-size:10px}
+}
