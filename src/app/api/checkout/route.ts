@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
       itemTitle: shipment.title,
       itemValuePence: Number(order.item_price_pence),
       weightGrams: Number(shipment.weight_grams),
-      parcelSize: quote.parcel_size,
+      parcelSize: shipment.parcel_size,
       sender: {name:shipment.seller_name,email:shipment.seller_email,line1:shipment.sender_line1,line2:shipment.sender_line2,city:shipment.sender_city,postcode:shipment.sender_postcode},
       recipient: {name:user.displayName||user.name||"Buyer",email:user.email,line1:shipment.recipient_line1,line2:shipment.recipient_line2,city:shipment.recipient_city,postcode:shipment.recipient_postcode}
     });
@@ -125,7 +125,7 @@ export async function POST(req: NextRequest) {
       line_items: [
         {quantity: 1, price_data: {currency: "gbp", unit_amount: order.item_price_pence, product_data: {name: "Marketplace item"}}},
         {quantity: 1, price_data: {currency: "gbp", unit_amount: order.shipping_pence, product_data: {name: "Delivery shipping"}}},
-        {quantity: 1, price_data: {currency: "gbp", unit_amount: order.protection_pence, product_data: {name: "Trust Market buyer protection (4.79%)"}}}
+        ...(order.protection_pence > 0 ? [{quantity: 1, price_data: {currency: "gbp" as const, unit_amount: order.protection_pence, product_data: {name: "Trust Market buyer protection (4.79%)"}}}] : [])
       ],
       success_url: `${baseUrl}/orders/${order.id}?payment=success`,
       cancel_url: `${baseUrl}/checkout/${input.listingId}?cancelled=1`,
