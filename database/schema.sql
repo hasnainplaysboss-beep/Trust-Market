@@ -42,6 +42,7 @@ alter table orders add column if not exists carrier_label_base64 text;
 alter table orders add column if not exists carrier_label_mime text;
 alter table orders add column if not exists carrier_qr_code text;
 alter table orders add column if not exists carrier_label_booked_at timestamptz;
+create unique index if not exists orders_shipping_provider_reference_key on orders(shipping_provider_reference) where shipping_provider_reference is not null;
 alter table orders drop constraint if exists orders_shipping_pence_check;
 alter table orders add constraint orders_shipping_pence_check check(shipping_pence >= 0);
 create table if not exists seller_payouts(
