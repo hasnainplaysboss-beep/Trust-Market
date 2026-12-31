@@ -39,7 +39,7 @@ export default function CheckoutForm({listingId,offerId}:{listingId:string;offer
     if(!selected || !carrier) {setRates([]);setServiceId("");return;}
     let active=true;
     setRateBusy(true);setRateError("");setRates([]);setServiceId("");
-    fetch("/api/shipping/rates",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({listingId,deliveryAddressId:selected,carrier})})
+    fetch("/api/shipping/rates",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({listingId,deliveryAddressId:selected,carrier,offerId})})
       .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not retrieve live carrier prices.");return d as {rates:Rate[]};})
       .then(d=>{if(active){setRates(d.rates||[]);setServiceId(d.rates?.[0]?String(d.rates[0].serviceId):"");}})
       .catch(e=>{if(active)setRateError(e instanceof Error?e.message:"Could not retrieve live carrier prices.");})
