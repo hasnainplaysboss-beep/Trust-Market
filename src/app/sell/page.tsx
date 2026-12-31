@@ -19,7 +19,7 @@ export default function Sell(){
    if(photos.length>8)throw new Error("You can upload up to 8 listing photos.");
    for(const url of photos){let parsed:URL;try{parsed=new URL(url)}catch{throw new Error("A photo address is invalid. Remove that photo and upload it again.");}if(parsed.protocol!=="https:"||parsed.hostname!=="res.cloudinary.com")throw new Error("A photo was not uploaded securely. Remove it and upload it again.");}
    const r=await fetch("/api/listings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({title:form.title.trim(),description:form.description.trim(),condition:form.condition,parcelSize:form.parcelSize,pricePence:Math.round(Number(form.price)*100),shippingPricePence:Math.round(Number(form.shippingPrice)*100),weightGrams:Number(form.weightGrams),lengthCm:Number(form.lengthCm),widthCm:Number(form.widthCm),heightCm:Number(form.heightCm),imageUrls:photos})});
-   const d=await r.json().catch(()=>({error:"The server returned an unreadable response. Please try again."}));
+   const d=await r.json().catch(()=>({error:"The server could not process the listing (HTTP "+r.status+"). Your listing has not been published. Please try again shortly."}));
    if(!r.ok)throw new Error(errorMessage(d.error));
    if(typeof d.id!=="string"||!d.id)throw new Error("The listing was saved, but its page could not be opened. Check My account before trying again.");
    window.location.assign("/listing/"+encodeURIComponent(d.id));
