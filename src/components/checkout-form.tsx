@@ -2,7 +2,6 @@
 import {useEffect,useState} from "react";
 
 type Address = {id:string;line1:string;line2?:string;city:string;postcode:string};
-type ApiError = {error?:unknown};
 
 async function readJson(response: Response): Promise<any> {
   return response.json().catch(() => ({
