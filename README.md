@@ -15,7 +15,7 @@ UK resale marketplace using Next.js 16, Neon Postgres, Neon Managed Auth, Cloudi
 ## Stripe test setup
 
 1. Set `STRIPE_SECRET_KEY` to an `sk_test_` key. The application rejects live keys.
-2. Configure a Stripe test webhook pointing to `/api/stripe/webhook` and subscribe to `checkout.session.completed` and `checkout.session.expired`.
+2. Configure a Stripe test webhook pointing to `/api/stripe/webhook` and subscribe to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_failed`, `payout.paid`, `payout.failed` and `payout.canceled`. For payout reconciliation, enable connected-account events.
 3. Put the test webhook signing secret in `STRIPE_WEBHOOK_SECRET`.
 4. Set `NEXT_PUBLIC_APP_URL` to the exact local/test app origin.
 5. Use Stripe test cards only. Never commit secrets.
@@ -30,9 +30,11 @@ Set `SHIPTHEORY_EMAIL`, `SHIPTHEORY_PASSWORD` and `SHIPTHEORY_PARTNER_TAG` after
 
 ## Seller payouts and legal readiness
 
-Stripe Connect seller onboarding, transfer release after buyer confirmation, seller-initiated standard/instant payouts, refund automation and reconciliation are not yet enabled. The existing Stripe account must be confirmed as a Connect platform, and the UK legal, contractual, chargeback, refund and seller-funds flow must be reviewed before enabling delayed transfers. Do not describe the product as escrow or promise that Instant Payout is available to every seller.
+Stripe Connect Express onboarding and seller-initiated withdrawals are implemented behind the test-mode-only Stripe client. After buyer confirmation and dispute checks, a seller withdrawal request transfers the item proceeds to the seller's connected account and attempts an Instant Payout; if Stripe explicitly reports instant payout is unsupported, the code falls back to a standard payout. The payout ledger and connected-account payout webhooks support idempotency and failure reconciliation.
 
-No live Stripe resources, charges, transfers or payouts are created by this repository update.
+This is not approved for live money. Confirm the Stripe account is a Connect platform, finish test-mode end-to-end testing, configure connected-account webhooks, and obtain UK legal review of the delayed-funds model and marketplace payment-services obligations before allowing live keys. Stripe eligibility, available balance, bank, country, limits and fees determine payout speed. Do not describe the product as escrow or promise every seller an instant payout.
+
+The application rejects live Stripe secret keys; this code does not create live accounts, charges, transfers or payouts.
 
 ## Setup
 
