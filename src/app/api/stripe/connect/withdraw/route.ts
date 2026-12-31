@@ -141,11 +141,17 @@ export async function POST() {
     }
     const payoutStatus=payout.status==="paid"?"paid":payout.status==="failed"?"failed":payout.status==="canceled"?"cancelled":"pending";
     await sql`update seller_payouts set stripe_payout_id=${payout.id},amount_pence=${amountPence},payout_method=${method},status=${payoutStatus},paid_at=case when ${payoutStatus}='paid' then now() else paid_at end where id=${ledger.id}`;
+    if(payoutStatus==="failed"||payoutStatus==="cancelled") {
+      for(const c of components) {
+        if(c.component==="item")await sql`update orders set seller_funds_status=case when exists(select 1 from disputes d where d.order_id=orders.id and d.status in('open','under_review','resolved_buyer','refunded')) then 'paused' else 'eligible' end,manual_payout_reference=null where id=${c.order_id} and seller_id=${user.id}`;
+        else await sql`update orders set shipping_funds_status=case when exists(select 1 from disputes d where d.order_id=orders.id and d.status in('open','under_review','resolved_buyer','refunded')) then 'paused' else 'eligible' end,shipping_payout_reference=null where id=${c.order_id} and seller_id=${user.id}`;
+      }
+      return NextResponse.json({error:"Stripe could not complete this payout. Your funds remain in your connected Stripe balance and can be retried.",payoutId:payout.id,status:payout.status},{status:502});
+    }
     for(const c of components) {
       if(c.component==="item")await sql`update orders set seller_funds_status='transferred',manual_payout_reference=${payout.id} where id=${c.order_id} and seller_id=${user.id} and seller_funds_status='eligible'`;
       else await sql`update orders set shipping_funds_status='transferred',shipping_payout_reference=${payout.id} where id=${c.order_id} and seller_id=${user.id} and shipping_funds_status='eligible'`;
     }
-    if(payoutStatus==="failed"||payoutStatus==="cancelled")return NextResponse.json({error:"Stripe could not complete this payout. Your funds remain in your connected Stripe balance and can be retried.",payoutId:payout.id,status:payout.status},{status:502});
     return NextResponse.json({payoutId:payout.id,amountPence,method,status:payout.status,components});
   } catch(error) {
     console.error("Stripe Connect withdrawal failed",error);
