@@ -660,3 +660,19 @@ body{background:#fff;color:var(--tm-text)}
  .chat-seller-offer-form label{grid-column:1/-1}
  .chat-seller-offer-form>div{grid-column:1/-1}
 }
+
+
+/* Header spacing: keep the full Trust Market wordmark clear of navigation. */
+.vinted-nav-inner{gap:42px}
+.vinted-brand{flex:0 0 auto;min-width:max-content;margin-right:12px}
+.vinted-navlinks{margin-left:auto;gap:24px}
+.vinted-navlinks small,.vinted-navlinks .muted,.vinted-navlinks .nav-caption{display:none!important}
+@media(max-width:980px){
+ .vinted-nav-inner{gap:28px}
+ .vinted-navlinks{gap:17px}
+}
+@media(max-width:760px){
+ .vinted-nav-inner{gap:18px}
+ .vinted-brand{margin-right:4px}
+ .vinted-navlinks{gap:12px}
+}
