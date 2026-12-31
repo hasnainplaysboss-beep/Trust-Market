@@ -644,3 +644,19 @@ body{background:#fff;color:var(--tm-text)}
 .checkout-safe-note b{font-size:10px;color:#356b57}
 .checkout-safe-note small{font-size:9px;color:#6d8278}
 @media(max-width:760px){.checkout-page{padding-top:20px}.checkout-layout{grid-template-columns:1fr;gap:16px}.checkout-form-panel{padding:22px 18px;border-radius:6px}.checkout-form-panel h1{font-size:27px}.checkout-summary{position:static;padding:18px}.checkout-summary{order:-1}}
+
+/* Clickable listing summary and compact Vinted-style chat actions */
+.chat-listing-product{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none;border-radius:8px}
+.chat-listing-product:hover{color:var(--green)}
+.chat-listing-product:hover .chat-listing-details>span{text-decoration:underline}
+.chat-listing-actions{flex:0 0 auto;flex-wrap:nowrap}
+.chat-listing-actions .primary,.chat-listing-actions .secondary{min-width:94px;text-align:center}
+.chat-seller-offer-form{grid-template-columns:130px minmax(100px,180px) auto}
+@media(max-width:760px){
+ .chat-listing-product{flex:1 1 100%;min-width:0}
+ .chat-listing-actions{width:100%;padding-left:0;display:flex;flex-wrap:nowrap}
+ .chat-listing-actions .primary,.chat-listing-actions .secondary{flex:1;min-width:0;text-align:center}
+ .chat-seller-offer-form{grid-template-columns:1fr 1fr}
+ .chat-seller-offer-form label{grid-column:1/-1}
+ .chat-seller-offer-form>div{grid-column:1/-1}
+}
