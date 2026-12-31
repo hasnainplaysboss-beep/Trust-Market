@@ -4,11 +4,18 @@ import {sql} from "@/lib/db";
 import {requireUser} from "@/lib/session";
 const schema=z.discriminatedUnion("action",[
  z.object({action:z.literal("confirm_payment")}),
- z.object({action:z.literal("record_manual_payout"),reference:z.string().min(2).max(160)})
+ z.object({action:z.literal("record_manual_payout"),reference:z.string().min(2).max(160)}),
+ z.object({action:z.literal("cancel_order")})
 ]);
 export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}>}) {
  const u=await requireUser(); if(!u)return NextResponse.json({error:"Sign in required"},{status:401}); if(u.role!=="admin")return NextResponse.json({error:"Admin access required"},{status:403});
  const {id}=await params; const p=schema.safeParse(await req.json()); if(!p.success)return NextResponse.json({error:p.error.flatten()},{status:400});
+ if(p.data.action==="cancel_order"){
+  const rows=await sql`update orders set status='cancelled' where id=${id} and status='awaiting_payment' returning listing_id`;
+  if(!rows.length)return NextResponse.json({error:"Only unpaid reserved orders can be cancelled"},{status:409});
+  await sql`update listings set status='active' where id=${rows[0].listing_id} and status='reserved'`;
+  return NextResponse.json({updated:true,status:"cancelled"});
+ }
  if(p.data.action==="confirm_payment"){
   const rows=await sql`update orders set status='paid' where id=${id} and status='awaiting_payment' returning listing_id`;
   if(!rows.length)return NextResponse.json({error:"Order is not awaiting manual payment confirmation"},{status:409});
