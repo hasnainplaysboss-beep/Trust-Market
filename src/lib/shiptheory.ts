@@ -68,3 +68,67 @@ export type ShiptheoryRatesResponse = {live_rates:ShiptheoryCourierRates[]};
 export function carrierDisplayName(carrier:string) {
   return carrier === "royal_mail" ? "Royal Mail" : carrier === "inpost" ? "InPost" : carrier === "evri" ? "Evri" : "DPD";
 }
+
+export type ShippingAddress = {
+  name:string;
+  email:string;
+  line1:string;
+  line2?:string|null;
+  city:string;
+  postcode:string;
+};
+
+export async function getLiveCarrierRates(input:{
+  carrier:string;
+  reference:string;
+  itemTitle:string;
+  itemValuePence:number;
+  weightGrams:number;
+  sender:ShippingAddress;
+  recipient:ShippingAddress;
+}) {
+  const couriers=await shiptheoryRequest<ShiptheoryCourierRates[]>("/rating/couriers");
+  const target=carrierDisplayName(input.carrier).toLowerCase();
+  const available=(Array.isArray(couriers)?couriers:[]).filter(c=>
+    c.display_name?.toLowerCase().includes(target) || c.alias?.toLowerCase().includes(target)
+  );
+  if(!available.length) throw new Error(carrierDisplayName(input.carrier)+" is not connected for live rating on the shipping account.");
+
+  const split=(value:string)=>{
+    const parts=value.trim().split(/\\s+/).filter(Boolean);
+    return {firstname:parts[0]||"Trust",lastname:parts.slice(1).join(" ")||"Market"};
+  };
+  const senderName=split(input.sender.name);
+  const recipientName=split(input.recipient.name);
+  const weightKg=Number(input.weightGrams)/1000;
+  const response=await shiptheoryRequest<ShiptheoryRatesResponse>("/rating",{
+    method:"POST",
+    body:JSON.stringify({
+      reference:"TM"+input.reference.replaceAll("-","").slice(0,20),
+      reference2:input.reference,
+      rating_couriers:available.map(c=>({alias:c.alias,increment:c.increment})),
+      shipment_detail:{weight:weightKg,parcels:1,value:Number(input.itemValuePence)/100,currency_code:"GBP"},
+      recipient:{
+        firstname:recipientName.firstname,lastname:recipientName.lastname,
+        address_line_1:input.recipient.line1,address_line_2:input.recipient.line2||undefined,
+        city:input.recipient.city,postcode:input.recipient.postcode,country:"GB",email:input.recipient.email
+      },
+      sender:{
+        firstname:senderName.firstname,lastname:senderName.lastname,
+        address_line_1:input.sender.line1,address_line_2:input.sender.line2||undefined,
+        city:input.sender.city,postcode:input.sender.postcode,country:"GB",email:input.sender.email
+      },
+      products:[{name:input.itemTitle,sku:input.reference,qty:1,value:Number(input.itemValuePence)/100,weight:weightKg}]
+    })
+  });
+  return (response.live_rates||[])
+    .filter(rate=>!rate.error && available.some(c=>c.alias===rate.alias))
+    .flatMap(rate=>(rate.rates||[]).map(option=>({
+      carrier:input.carrier,
+      serviceId:option.service_id,
+      name:option.name,
+      pricePence:Math.round(Number(option.cost)*100),
+      currency:option.currency||"GBP"
+    })))
+    .filter(option=>Number.isInteger(option.serviceId)&&option.pricePence>0);
+}
