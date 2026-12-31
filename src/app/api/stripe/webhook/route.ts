@@ -71,6 +71,21 @@ export async function POST(req: NextRequest) {
           await sql`update listings set status = 'active' where id = ${orders[0].listing_id} and status = 'reserved'`;
         }
       }
+    } else if (event.type === "payout.paid" || event.type === "payout.failed" || event.type === "payout.canceled") {
+      const payout = event.data.object as Stripe.Payout;
+      const payoutStatus = event.type === "payout.paid" ? "paid" : event.type === "payout.canceled" ? "cancelled" : "failed";
+      await sql`
+        update seller_payouts
+        set status=${payoutStatus},paid_at=case when ${payoutStatus}='paid' then now() else paid_at end
+        where stripe_payout_id=${payout.id}
+      `;
+      if (payoutStatus !== "paid") {
+        await sql`
+          update orders
+          set seller_funds_status='eligible',manual_payout_reference=null
+          where manual_payout_reference=${payout.id} and seller_funds_status='transferred'
+        `;
+      }
     }
 
     return NextResponse.json({received: true});
