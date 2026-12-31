@@ -1,14 +1,41 @@
+import Link from "next/link";
 import {sql} from "@/lib/db";
 import {notFound} from "next/navigation";
 import {requireUser} from "@/lib/session";
 import {ListingActions} from "@/components/listing-actions";
+
 export default async function Listing({params}:{params:Promise<{id:string}>}){
- const{id}=await params;const rows=await sql`select l.id,l.title,l.description,l.price_pence,l.shipping_price_pence,l.condition,l.parcel_size,l.photo_keys,u.username,u.display_name as seller_name,u.avatar_url as seller_avatar from listings l join users u on u.id=l.seller_id where l.id=${id} and l.status='active' limit 1`;
- if(!rows.length)notFound();const x=rows[0];const photos=(x.photo_keys||[]) as string[];const user=await requireUser();const accepted=user?await sql`select id,amount_pence from offers where listing_id=${x.id} and buyer_id=${user.id} and status='accepted' order by created_at desc limit 1`:[];
- const acceptedOfferId=accepted[0]?.id as string|undefined;const displayPricePence=accepted.length?Number(accepted[0].amount_pence):Number(x.price_pence);
- return <div className="wrap section"><div className="listing-layout"><div className="listing-gallery">{photos.length?photos.map((url,i)=><img key={url} src={url} alt={x.title+" photo "+(i+1)}/>):<div className="product-visual">✳</div>}</div>
- <aside className="listing-panel"><div className="tag">{x.condition.replaceAll("_"," ")} · {x.parcel_size} parcel</div><h1>{x.title}</h1><div className="price">£{(displayPricePence/100).toFixed(2)}</div>{acceptedOfferId&&<p className="notice">The seller accepted your offer. This price is visible only to your account.</p>}<p className="muted" style={{fontSize:14,lineHeight:1.65,whiteSpace:"pre-wrap"}}>{x.description}</p>
- <a className="listing-seller-card" href={x.username?"/seller/"+encodeURIComponent(x.username):"/browse"}><span className="listing-seller-avatar">{x.seller_avatar?<img src={x.seller_avatar} alt=""/>:(x.seller_name||x.username||"S").slice(0,1).toUpperCase()}</span><span><b>{x.seller_name||x.username||"Trust Market seller"}</b><small>@{x.username||"seller"} · View seller profile and reviews</small></span><strong>→</strong></a>
- <div style={{borderTop:"1px solid var(--line)",borderBottom:"1px solid var(--line)",padding:"15px 0",margin:"18px 0"}}><p style={{margin:"0 0 8px",fontWeight:750,fontSize:13}}>Delivery</p>{x.shipping_price_pence===null?<p className="notice">The seller needs to add a shipping price before this item can be purchased.</p>:<p style={{margin:0,fontSize:14}}><b>{x.shipping_price_pence===0?"Free shipping":"£"+(x.shipping_price_pence/100).toFixed(2)+" shipping"}</b><span className="muted"> · Arranged by the seller</span></p>}</div>
- <p className="notice">Buyer protection is 4.79% of the item price. The seller arranges postage after payment and shares tracking details with you. Shipping funds become eligible for seller withdrawal after payment; item proceeds stay pending until receipt is confirmed and no dispute is active.</p><ListingActions listingId={x.id} pricePence={x.price_pence} shippingSet={x.shipping_price_pence!==null} acceptedOfferId={acceptedOfferId} acceptedPricePence={acceptedOfferId?displayPricePence:undefined}/><p className="muted" style={{fontSize:11,lineHeight:1.5,marginTop:16}}>Pay securely at checkout. Your final total, including shipping and buyer protection, is shown before you pay.</p></aside></div></div>;
+ const{id}=await params;
+ const rows=await sql`select l.id,l.title,l.description,l.price_pence,l.shipping_price_pence,l.condition,l.parcel_size,l.photo_keys,u.username,u.display_name as seller_name,u.avatar_url as seller_avatar from listings l join users u on u.id=l.seller_id where l.id=${id} and l.status='active' limit 1`;
+ if(!rows.length)notFound();
+ const x=rows[0];
+ const photos=(x.photo_keys||[]) as string[];
+ const user=await requireUser();
+ const accepted=user?await sql`select id,amount_pence from offers where listing_id=${x.id} and buyer_id=${user.id} and status='accepted' order by created_at desc limit 1`:[];
+ const acceptedOfferId=accepted[0]?.id as string|undefined;
+ const displayPricePence=accepted.length?Number(accepted[0].amount_pence):Number(x.price_pence);
+ return <main className="item-page">
+  <div className="item-breadcrumb"><Link href="/browse">Browse</Link><span>›</span><span>{x.condition.replaceAll("_"," ")}</span><span>›</span><span>{x.title}</span></div>
+  <div className="item-detail-layout">
+   <section className="item-gallery" aria-label="Item photos">
+    {photos.length?photos.map((url,i)=><div className={i===0?"item-photo item-photo-main":"item-photo"} key={url}><img src={url} alt={x.title+" photo "+(i+1)}/></div>):<div className="item-photo item-photo-empty">✳</div>}
+   </section>
+   <aside className="item-summary">
+    <div className="item-condition">{x.condition.replaceAll("_"," ")} <span>·</span> {x.parcel_size} parcel</div>
+    <h1>{x.title}</h1>
+    <div className="item-price">£{(displayPricePence/100).toFixed(2)}</div>
+    {acceptedOfferId&&<p className="notice">The seller accepted your offer. This price is visible only to your account.</p>}
+    <div className="item-summary-rule"/>
+    <p className="item-description">{x.description}</p>
+    <Link className="item-seller" href={x.username?"/seller/"+encodeURIComponent(x.username):"/browse"}>
+     <span className="item-seller-avatar">{x.seller_avatar?<img src={x.seller_avatar} alt=""/>:(x.seller_name||x.username||"S").slice(0,1).toUpperCase()}</span>
+     <span className="item-seller-copy"><b>{x.seller_name||x.username||"Trust Market seller"}</b><small>@{x.username||"seller"} · View profile and reviews</small></span><strong>›</strong>
+    </Link>
+    <div className="item-delivery"><b>Delivery</b>{x.shipping_price_pence===null?<p className="notice">The seller needs to add a shipping price before this item can be purchased.</p>:<p>{x.shipping_price_pence===0?"Free shipping":"£"+(x.shipping_price_pence/100).toFixed(2)+" shipping"} <span>· Arranged by the seller</span></p>}</div>
+    <div className="item-protection"><b>Buyer protection</b><p>Buyer protection is 4.79% of the item price. The seller arranges postage after payment and shares tracking details with you. Shipping funds become eligible for seller withdrawal after payment; item proceeds stay pending until receipt is confirmed and no dispute is active.</p></div>
+    <ListingActions listingId={x.id} pricePence={x.price_pence} shippingSet={x.shipping_price_pence!==null} acceptedOfferId={acceptedOfferId} acceptedPricePence={acceptedOfferId?displayPricePence:undefined}/>
+    <p className="item-payment-note">Pay securely at checkout. Your final total, including shipping and buyer protection, is shown before you pay.</p>
+   </aside>
+  </div>
+ </main>;
 }
