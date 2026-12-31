@@ -9,7 +9,8 @@ export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}
  const rows=await sql`update disputes set status=${p.data.status},reviewed_by=${u.id},resolution_note=${p.data.note},resolved_at=case when ${p.data.status}='under_review' then null else now() end where id=${id} and status in('open','under_review') returning order_id,status`;
  if(!rows.length)return NextResponse.json({error:"Dispute not found or already resolved"},{status:404});
  if(p.data.status==="under_review") await sql`update orders set seller_funds_status='paused',status='disputed' where id=${rows[0].order_id}`;
- if(p.data.status==="refunded"||p.data.status==="resolved_buyer") await sql`update orders set status='refunded',seller_funds_status='refunded' where id=${rows[0].order_id}`;
+ if(p.data.status==="refunded") await sql`update orders set status='refunded',seller_funds_status='refunded' where id=${rows[0].order_id}`;
+ if(p.data.status==="resolved_buyer") await sql`update orders set status='disputed',seller_funds_status='paused' where id=${rows[0].order_id}`;
  if(p.data.status==="resolved_seller") await sql`update orders set status='completed',seller_funds_status='eligible' where id=${rows[0].order_id}`;
- return NextResponse.json({updated:true,status:p.data.status,manualRefundRequired:p.data.status==="refunded"||p.data.status==="resolved_buyer"});
+ return NextResponse.json({updated:true,status:p.data.status,manualRefundRequired:p.data.status==="resolved_buyer"});
 }
