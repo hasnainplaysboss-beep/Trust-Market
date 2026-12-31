@@ -12,6 +12,7 @@ export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}
  if(p.data.action==="confirm_payment"){
   const rows=await sql`update orders set status='paid' where id=${id} and status='awaiting_payment' returning listing_id`;
   if(!rows.length)return NextResponse.json({error:"Order is not awaiting manual payment confirmation"},{status:409});
+  await sql`update listings set status='sold' where id=${rows[0].listing_id} and status='reserved'`;
   return NextResponse.json({updated:true,status:"paid"});
  }
  const rows=await sql`update orders set seller_funds_status='transferred',manual_payout_reference=${p.data.reference} where id=${id} and status='completed' and seller_funds_status='eligible' returning id`;
