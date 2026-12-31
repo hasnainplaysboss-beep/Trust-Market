@@ -2,7 +2,7 @@ import {sql} from "@/lib/db";
 import {notFound} from "next/navigation";
 import {ListingActions} from "@/components/listing-actions";
 export default async function Listing({params}:{params:Promise<{id:string}>}){
- const{id}=await params;const rows=await sql`select id,title,description,price_pence,shipping_price_pence,condition,parcel_size,weight_grams,length_cm,width_cm,height_cm,photo_keys from listings where id=${id} and status='active' limit 1\`;
+ const{id}=await params;const rows=await sql`select id,title,description,price_pence,shipping_price_pence,condition,parcel_size,weight_grams,length_cm,width_cm,height_cm,photo_keys from listings where id=${id} and status='active' limit 1`;
  if(!rows.length)notFound();const x=rows[0];const photos=(x.photo_keys||[]) as string[];
  return <div className="wrap section"><div className="listing-layout"><div className="listing-gallery">{photos.length?photos.map((url,i)=><img key={url} src={url} alt={x.title+" photo "+(i+1)}/>):<div className="product-visual">✳</div>}</div>
  <aside className="listing-panel"><div className="tag">{x.condition.replaceAll("_"," ")} · {x.parcel_size} parcel</div><h1>{x.title}</h1><div className="price">£{(x.price_pence/100).toFixed(2)}</div><p className="muted" style={{fontSize:14,lineHeight:1.65,whiteSpace:"pre-wrap"}}>{x.description}</p>
