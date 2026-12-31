@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
         insert into messages(conversation_id, sender_id, body, message_type)
         values(${conversations[0].id}, null, 'Payment received. The seller can now arrange the shipment. Carrier booking and any paperless QR code will appear here only after the carrier confirms them.', 'system')
       `;
-    } else if (event.type === "checkout.session.expired") {
+    } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
       const session = event.data.object as Stripe.Checkout.Session;
       const orderId = session.metadata?.orderId || session.client_reference_id;
       if (orderId) {
