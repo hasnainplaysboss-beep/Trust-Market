@@ -22,8 +22,7 @@ export default async function Checkout({params,searchParams}:{params:Promise<{li
    <section className="checkout-form-panel">
     <div className="eyebrow">TRUST MARKET · SECURE CHECKOUT</div>
     <h1>Complete your purchase</h1>
-    <p className="checkout-intro">One last step. Add your delivery address and continue to secure payment.</p>
-    <CheckoutForm listingId={listingId} offerId={offerId}/>
+    {price < 650 ? <div className="notice" role="alert">This item cannot be purchased because Trust Market has a £6.50 minimum item subtotal. Shipping and buyer protection are excluded from the minimum.</div> : <><p className="checkout-intro">One last step. Add your delivery address and continue to secure payment.</p><CheckoutForm listingId={listingId} offerId={offerId}/></>}
    </section>
    <aside className="checkout-summary">
     <h2>Order summary</h2>
@@ -35,7 +34,7 @@ export default async function Checkout({params,searchParams}:{params:Promise<{li
     <div className="checkout-cost-row"><span>Shipping</span><b>£{(shipping/100).toFixed(2)}</b></div>
     <div className="checkout-cost-row"><span>Buyer protection <small>4.79%</small></span><b>£{(protection/100).toFixed(2)}</b></div>
     <div className="checkout-total"><span>Total</span><strong>£{(total/100).toFixed(2)}</strong></div>
-    <p className="checkout-summary-note">Pay securely through Stripe. The seller arranges postage after payment and adds tracking details to your order.</p>
+    <p className="checkout-summary-note">£6.50 minimum item subtotal applies before shipping and buyer protection. Pay securely through Stripe. The seller arranges postage after payment and adds tracking details to your order.</p>
     <div className="checkout-safe-note"><span>✓</span><div><b>Protected checkout</b><small>Your payment is processed securely by Stripe.</small></div></div>
    </aside>
   </div>
