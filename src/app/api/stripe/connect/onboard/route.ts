@@ -2,19 +2,10 @@ import {NextRequest, NextResponse} from 'next/server';
 import Stripe from 'stripe';
 import {sql} from '@/lib/db';
 import {requireUser} from '@/lib/session';
-import {stripeClient, STRIPE_V2_API_VERSION, STRIPE_V2_LINK_API_VERSION} from '@/lib/stripe';
+import {stripeClient, stripeAppBaseUrl, STRIPE_V2_API_VERSION, STRIPE_V2_LINK_API_VERSION} from '@/lib/stripe';
 import {randomUUID} from 'node:crypto';
 
 export const runtime = 'nodejs';
-
-function appBase(req: NextRequest): string {
-  const value = process.env.NEXT_PUBLIC_APP_URL?.trim() || req.nextUrl.origin;
-  const url = new URL(value);
-  if (url.protocol !== 'https:' || ['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
-    throw new Error('Stripe-hosted onboarding requires an HTTPS preview or production URL. Configure NEXT_PUBLIC_APP_URL or use a secure tunnel; localhost URLs are not accepted.');
-  }
-  return url.origin;
-}
 
 export async function POST(req: NextRequest) {
   const user = await requireUser();
@@ -24,7 +15,7 @@ export async function POST(req: NextRequest) {
   let baseUrl: string;
   try {
     stripe = stripeClient();
-    baseUrl = appBase(req);
+    baseUrl = stripeAppBaseUrl(req.nextUrl.origin);
   } catch (error) {
     return NextResponse.json({error: error instanceof Error ? error.message : 'Stripe sandbox is not configured.'}, {status: 503});
   }
@@ -56,8 +47,7 @@ export async function POST(req: NextRequest) {
       });
       accountId = account.id;
     } else {
-      // Existing v1 account IDs are preserved. Accounts v2 supports existing IDs;
-      // try adding the requested configurations rather than silently duplicating sellers.
+      // Preserve legacy account IDs. Attempt the Accounts v2 upgrade in place; never create a duplicate silently.
       const existing = await stripe.v2.core.accounts.retrieve(accountId, {
         include: ['configuration.merchant', 'configuration.customer', 'requirements'],
       }, {apiVersion: STRIPE_V2_API_VERSION});

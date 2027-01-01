@@ -23,6 +23,17 @@ export function stripeClient(): Stripe {
   return cachedClient;
 }
 
+export function stripeAppBaseUrl(requestOrigin: string): string {
+  const previewUrl = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL
+    ? 'https://' + process.env.VERCEL_URL
+    : null;
+  const url = new URL(previewUrl || process.env.NEXT_PUBLIC_APP_URL?.trim() || requestOrigin);
+  if (url.protocol !== 'https:' || ['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
+    throw new Error('Stripe-hosted onboarding requires an HTTPS preview or production URL. Configure NEXT_PUBLIC_APP_URL or use a secure tunnel; localhost URLs are not accepted.');
+  }
+  return url.origin;
+}
+
 export function stripePublishableKey(): string {
   const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim();
   if (!key || !key.startsWith('pk_test_')) {
