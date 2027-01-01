@@ -106,6 +106,9 @@ export async function POST(req: NextRequest) {
     }
 
     const publishableKey = stripePublishableKey();
+    // Persist the seller context before creating the PaymentIntent so a webhook
+    // can still reconcile the order if the following database write is interrupted.
+    await sql`update orders set stripe_connected_account_id = ${accountId} where id = ${order.id} and status = 'awaiting_payment'`;
     const intent = await stripe.paymentIntents.create({
       amount: total,
       currency: 'gbp',
