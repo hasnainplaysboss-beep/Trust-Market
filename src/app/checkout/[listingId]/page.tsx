@@ -14,7 +14,7 @@ export default async function Checkout({params,searchParams}:{params:Promise<{li
  const item=rows[0];
  const price=Number(item.price_pence);
  const shipping=Number(item.shipping_price_pence);
- const protection=Math.round(price*479/10000);
+ const protection=Math.round(price*475/10000);
  const total=price+shipping+protection;
  return <main className="wrap section checkout-page">
   <Link href={"/listing/"+item.id} className="checkout-back">← Back to item</Link>
@@ -32,7 +32,7 @@ export default async function Checkout({params,searchParams}:{params:Promise<{li
     </div>
     <div className="checkout-cost-row"><span>Item price</span><b>£{(price/100).toFixed(2)}</b></div>
     <div className="checkout-cost-row"><span>Shipping</span><b>£{(shipping/100).toFixed(2)}</b></div>
-    <div className="checkout-cost-row"><span>Buyer protection <small>4.79%</small></span><b>£{(protection/100).toFixed(2)}</b></div>
+    <div className="checkout-cost-row"><span>Buyer protection <small>4.75%</small></span><b>£{(protection/100).toFixed(2)}</b></div>
     <div className="checkout-total"><span>Total</span><strong>£{(total/100).toFixed(2)}</strong></div>
     <p className="checkout-summary-note">£6.50 minimum item subtotal applies before shipping and buyer protection. Pay securely through Stripe. The seller arranges postage after payment and adds tracking details to your order.</p>
     <div className="checkout-safe-note"><span>✓</span><div><b>Protected checkout</b><small>Your payment is processed securely by Stripe.</small></div></div>
