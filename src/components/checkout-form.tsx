@@ -69,7 +69,7 @@ function PaymentSection({setup, onError}: {setup: PaymentSetup; onError: (messag
     <div className="balance-breakdown">
       <span>Item</span><b>{money(setup.amounts.item)}</b>
       <span>Shipping</span><b>{money(setup.amounts.shipping)}</b>
-      <span>Buyer protection</span><b>{money(setup.amounts.protection)}</b>
+      <span>Buyer protection (4.75%)</span><b>{money(setup.amounts.protection)}</b>
       <strong>Total</strong><strong>{money(setup.amounts.total)}</strong>
     </div>
     <Elements stripe={stripePromise} options={{clientSecret: setup.clientSecret}}>
@@ -165,7 +165,7 @@ export default function CheckoutForm({listingId, offerId}: {listingId: string; o
           <button className="secondary" type="submit" disabled={savingAddress}>{savingAddress ? 'Saving address…' : 'Save address'}</button>
         </form>
       </details>
-      <p className="notice">The seller sets the shipping price and arranges postage after payment. They will add the carrier and tracking details to your order. You will pay securely through Stripe; item, shipping and the 4.79% buyer protection fee are shown separately.</p>
+      <p className="notice">The seller sets the shipping price and arranges postage after payment. They will add the carrier and tracking details to your order. You will pay securely through Stripe; item, shipping and the 4.75% buyer protection fee are shown separately.</p>
       <button type="button" className="primary" disabled={busy || !selected} onClick={submit}>{busy ? 'Preparing secure payment…' : 'Continue to secure payment'}</button>
     </> : <PaymentSection setup={payment} onError={setError}/>}
     {error && <p role="alert">{error}</p>}
