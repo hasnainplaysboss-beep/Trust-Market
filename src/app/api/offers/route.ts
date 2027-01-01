@@ -1,9 +1,11 @@
 import {NextRequest,NextResponse} from "next/server";import {z} from "zod";import {sql} from "@/lib/db";import {requireUser} from "@/lib/session";
+const MINIMUM_ITEM_SUBTOTAL_PENCE=650;
 export async function GET(){const u=await requireUser();if(!u)return NextResponse.json({error:"Sign in required"},{status:401});const rows=await sql`select o.id,o.amount_pence,o.status,o.message,o.created_at,o.buyer_id,l.title,l.seller_id,b.display_name as buyer_name,s.display_name as seller_name from offers o join listings l on l.id=o.listing_id join users b on b.id=o.buyer_id join users s on s.id=l.seller_id where o.buyer_id=${u.id} or l.seller_id=${u.id} order by o.created_at desc limit 100`;return NextResponse.json({offers:rows.map(r=>({...r,isSeller:r.seller_id===u.id}))});}
 export async function POST(req:NextRequest){
  const u=await requireUser();if(!u)return NextResponse.json({error:"Sign in required"},{status:401});
  const p=z.object({listingId:z.string().uuid(),conversationId:z.string().uuid().optional(),amountPence:z.number().int().positive(),message:z.string().max(500).optional()}).safeParse(await req.json());
  if(!p.success)return NextResponse.json({error:p.error.flatten()},{status:400});
+ if(p.data.amountPence<MINIMUM_ITEM_SUBTOTAL_PENCE)return NextResponse.json({error:"Offers must be at least £6.50. Shipping and buyer protection do not count towards the minimum."},{status:400});
  const l=await sql`select id,seller_id,price_pence,title from listings where id=${p.data.listingId} and status='active'`;
  if(!l.length)return NextResponse.json({error:"Listing is no longer available"},{status:400});
  const listing=l[0];
