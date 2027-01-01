@@ -1,17 +1,46 @@
-import Stripe from "stripe";
+import Stripe from 'stripe';
 
-export function stripeClient() {
+export const STRIPE_API_VERSION = '2026-09-30.endive' as Stripe.LatestApiVersion;
+export const STRIPE_V2_API_VERSION = '2026-12-16.preview';
+export const STRIPE_V2_LINK_API_VERSION = '2026-12-16.endive';
+
+let cachedClient: Stripe | null = null;
+
+export function stripeClient(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY?.trim();
-  if (!key || !/^sk_(test|live)_/.test(key)) {
-    throw new Error("Stripe is not configured. Set STRIPE_SECRET_KEY to a valid Stripe test or live secret key.");
+  if (!key || !/^(sk_test_|rk_test_)/.test(key)) {
+    throw new Error('Stripe sandbox is not configured. Set STRIPE_SECRET_KEY to an sk_test_ or rk_test_ key. Live keys are deliberately rejected.');
   }
-  return new Stripe(key);
+  if (!cachedClient) {
+    cachedClient = new Stripe(key, {
+      apiVersion: STRIPE_API_VERSION,
+      maxNetworkRetries: 2,
+      timeout: 20000,
+    });
+  }
+  return cachedClient;
 }
 
-export function stripeWebhookSecret() {
+export function stripePublishableKey(): string {
+  const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.trim();
+  if (!key || !key.startsWith('pk_test_')) {
+    throw new Error('Stripe sandbox publishable key is missing. Set NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY to a pk_test_ key.');
+  }
+  return key;
+}
+
+export function stripeWebhookSecret(): string {
   const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
-  if (!secret || !secret.startsWith("whsec_")) {
-    throw new Error("Stripe webhook signing secret is not configured.");
+  if (!secret || !secret.startsWith('whsec_')) {
+    throw new Error('Stripe snapshot webhook signing secret is not configured.');
+  }
+  return secret;
+}
+
+export function stripeThinWebhookSecret(): string {
+  const secret = process.env.STRIPE_THIN_WEBHOOK_SECRET?.trim();
+  if (!secret || !secret.startsWith('whsec_')) {
+    throw new Error('Stripe thin-event webhook signing secret is not configured.');
   }
   return secret;
 }
