@@ -33,7 +33,9 @@ export async function POST(req: NextRequest) {
         defaults: {
           currency: 'gbp',
           profile: {business_url: 'https://dripdistrict.co.uk'},
-          responsibilities: {fees_collector: 'stripe', losses_collector: 'stripe'},
+          // Application collects Stripe processing fees so the seller receives
+          // the full item price and shipping amount from each direct charge.
+          responsibilities: {fees_collector: 'application', losses_collector: 'stripe'},
         },
         configuration: {
           merchant: {capabilities: {card_payments: {requested: true}}},
@@ -47,7 +49,8 @@ export async function POST(req: NextRequest) {
       });
       accountId = account.id;
     } else {
-      // Preserve legacy account IDs. Attempt the Accounts v2 upgrade in place; never create a duplicate silently.
+      // Preserve existing account IDs. Attempt to update the fee responsibility in place;
+      // never silently create a duplicate seller account.
       const existing = await stripe.v2.core.accounts.retrieve(accountId, {
         include: ['configuration.merchant', 'configuration.customer', 'requirements'],
       }, {apiVersion: STRIPE_V2_API_VERSION});
@@ -55,7 +58,7 @@ export async function POST(req: NextRequest) {
       const hasCustomer = Boolean(existing.configuration?.customer);
       const matchesDefaults =
         existing.dashboard === 'full' &&
-        existing.defaults?.responsibilities?.fees_collector === 'stripe' &&
+        existing.defaults?.responsibilities?.fees_collector === 'application' &&
         existing.defaults?.responsibilities?.losses_collector === 'stripe';
       if (!hasMerchant || !hasCustomer || !matchesDefaults) {
         await stripe.v2.core.accounts.update(accountId, {
@@ -63,7 +66,7 @@ export async function POST(req: NextRequest) {
           defaults: {
             currency: 'gbp',
             profile: {business_url: 'https://dripdistrict.co.uk'},
-            responsibilities: {fees_collector: 'stripe', losses_collector: 'stripe'},
+            responsibilities: {fees_collector: 'application', losses_collector: 'stripe'},
           },
           configuration: {
             merchant: {capabilities: {card_payments: {requested: true}}},
@@ -72,7 +75,7 @@ export async function POST(req: NextRequest) {
           include: ['configuration.merchant', 'configuration.customer', 'identity', 'requirements'],
         } as Stripe.V2.Core.AccountUpdateParams, {
           apiVersion: STRIPE_V2_API_VERSION,
-          idempotencyKey: 'trust-market-v2-upgrade-' + user.id,
+          idempotencyKey: 'trust-market-v2-fee-model-' + user.id,
         });
       }
     }
