@@ -11,7 +11,7 @@ const schema = z.object({
   deliveryAddressId: z.string().uuid(),
   offerId: z.string().uuid().optional(),
 });
-const BUYER_PROTECTION_BPS = 479;
+const BUYER_PROTECTION_BPS = 475;
 const MINIMUM_ITEM_SUBTOTAL_PENCE = 650;
 
 export async function POST(req: NextRequest) {
@@ -114,8 +114,11 @@ export async function POST(req: NextRequest) {
     }
 
     const publishableKey = stripePublishableKey();
-    // Persist the seller context before creating the PaymentIntent so a webhook
-    // can still reconcile the order if the following database write is interrupted.
+    // The platform is configured as the fees collector. Stripe therefore deducts
+    // its actual processing fee from the platform balance, not the seller's.
+    // The full 4.75% buyer-protection amount is the application fee; after Stripe's
+    // processing fee, the platform retains the remainder. The seller receives
+    // the full item price plus the seller-set shipping amount.
     await sql`update orders set stripe_connected_account_id = ${accountId} where id = ${order.id} and status = 'awaiting_payment'`;
     const intent = await stripe.paymentIntents.create({
       amount: total,
@@ -130,6 +133,9 @@ export async function POST(req: NextRequest) {
         sellerId: order.seller_id,
         buyerId: user.id,
         platform: 'trust-market',
+        buyerProtectionRateBps: String(BUYER_PROTECTION_BPS),
+        sellerItemAmountPence: String(itemPence),
+        sellerShippingAmountPence: String(shippingPence),
       },
     }, {
       stripeAccount: accountId,
