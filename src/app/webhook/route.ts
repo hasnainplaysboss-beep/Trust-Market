@@ -1,1 +1,2 @@
-export {POST, runtime} from '../api/stripe/webhook/route';
+export const runtime = 'nodejs';
+export {POST} from '../api/stripe/webhook/route';
