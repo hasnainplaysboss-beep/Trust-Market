@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
     `;
 
     if (!orders.length) {
-      return NextResponse.json({error: 'Trust Market has a £6.50 minimum item subtotal. Shipping and buyer protection do not count towards this minimum.'}, {status: 409});
+      return NextResponse.json({error: 'Checkout could not start. The item subtotal must be at least £6.50, excluding shipping and buyer protection, and the listing or accepted offer must still be valid.'}, {status: 409});
     }
 
     order = {id: orders[0].id, listing_id: orders[0].listing_id, seller_id: orders[0].seller_id};
