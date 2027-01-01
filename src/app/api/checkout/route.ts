@@ -85,6 +85,12 @@ export async function POST(req: NextRequest) {
     const shippingPence = Number(orders[0].shipping_pence);
     const protectionPence = Number(orders[0].protection_pence);
     const total = itemPence + shippingPence + protectionPence;
+    // Conservative UK domestic-card fee floor: 1.5% of the full charge + 20p.
+    // Reject checkout if buyer protection would not cover this estimated processing fee.
+    const estimatedStripeFeePence = Math.ceil(total * 0.015 + 20);
+    if (protectionPence < estimatedStripeFeePence) {
+      throw new Error('This order is below our minimum for secure checkout. The buyer-protection fee must cover the estimated card-processing fee.');
+    }
     if (!Number.isSafeInteger(itemPence) || itemPence <= 0 ||
         !Number.isSafeInteger(shippingPence) || shippingPence < 0 ||
         !Number.isSafeInteger(protectionPence) || protectionPence < 0 ||
