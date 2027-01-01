@@ -7,6 +7,8 @@ export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}
  const u=await requireUser();if(!u)return NextResponse.json({error:"Sign in required"},{status:401});if(u.role!=="admin")return NextResponse.json({error:"Admin access required"},{status:403});
  const {id}=await params;const p=schema.safeParse(await req.json());if(!p.success)return NextResponse.json({error:p.error.flatten()},{status:400});
  if(p.data.action==="record_manual_refund") {
+  const connected=await sql`select stripe_payment_intent_id from orders where id=${id} limit 1`;
+  if(connected[0]?.stripe_payment_intent_id)return NextResponse.json({error:"This order uses Stripe Connect direct charges. Issue the refund through the Stripe refund action so Stripe records it against the seller's connected balance."},{status:409});
   const rows=await sql`update orders set status='refunded',seller_funds_status='refunded',shipping_funds_status='refunded',manual_refund_reference=${p.data.reference} where id=${id} and status='disputed' and seller_funds_status='paused' returning id`;
   if(!rows.length)return NextResponse.json({error:"Order is not awaiting a manual dispute refund."},{status:409});
   await sql`update disputes set status='refunded',resolved_at=now() where order_id=${id} and status='resolved_buyer'`;
