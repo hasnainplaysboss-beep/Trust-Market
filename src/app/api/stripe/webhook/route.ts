@@ -49,7 +49,7 @@ async function processThinNotification(notification: any, body: string) {
     const related = await notification.fetchRelatedObject() as {id?: string} | null;
     accountId = related?.id || null;
   }
-  const claimed = await claimEvent(eventId, eventType, accountId, JSON.parse(body));
+  const claimed = await claimEvent(eventId, eventType, accountId, {id: eventId, type: eventType, accountId});
   if (!claimed) return NextResponse.json({received: true, duplicate: true});
   try {
     if (eventType === 'v2.core.account.updated' ||
@@ -67,7 +67,7 @@ async function processThinNotification(notification: any, body: string) {
 }
 async function processSnapshotEvent(event: Stripe.Event) {
   const accountId = event.account || null;
-  const claimed = await claimEvent(event.id, event.type, accountId, event);
+  const claimed = await claimEvent(event.id, event.type, accountId, {id: event.id, type: event.type, accountId});
   if (!claimed) return NextResponse.json({received: true, duplicate: true});
   try {
     if (event.type === 'payment_intent.succeeded') {
