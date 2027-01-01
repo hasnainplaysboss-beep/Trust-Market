@@ -1,6 +1,8 @@
 import Stripe from 'stripe';
 
-export const STRIPE_API_VERSION = '2026-09-30.endive' as Stripe.LatestApiVersion;
+// Snapshot webhooks and v1 PaymentIntent calls use the SDK's pinned stable API version.
+// Accounts v2 account creation/retrieval uses its documented preview version per request.
+export const STRIPE_API_VERSION = '2026-12-16.endive' as Stripe.LatestApiVersion;
 export const STRIPE_V2_API_VERSION = '2026-12-16.preview';
 export const STRIPE_V2_LINK_API_VERSION = '2026-12-16.endive';
 
