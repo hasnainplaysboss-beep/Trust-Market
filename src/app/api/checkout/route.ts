@@ -12,6 +12,7 @@ const schema = z.object({
   offerId: z.string().uuid().optional(),
 });
 const BUYER_PROTECTION_BPS = 479;
+const MINIMUM_ITEM_SUBTOTAL_PENCE = 650;
 
 export async function POST(req: NextRequest) {
   let order: {id: string; listing_id: string; seller_id: string} | null = null;
@@ -41,6 +42,13 @@ export async function POST(req: NextRequest) {
           and status = 'active'
           and shipping_price_pence is not null
           and seller_id <> ${user.id}
+          and coalesce((
+            select amount_pence from offers ofr
+            where ofr.id = ${input.offerId ?? null}
+              and ofr.listing_id = listings.id
+              and ofr.buyer_id = ${user.id}
+              and ofr.status = 'accepted'
+          ), price_pence) >= ${MINIMUM_ITEM_SUBTOTAL_PENCE}
           and (
             ${input.offerId ?? null}::uuid is null
             or exists (
@@ -77,7 +85,7 @@ export async function POST(req: NextRequest) {
     `;
 
     if (!orders.length) {
-      return NextResponse.json({error: 'Listing is no longer available or the accepted offer is no longer valid.'}, {status: 409});
+      return NextResponse.json({error: 'Trust Market has a £6.50 minimum item subtotal. Shipping and buyer protection do not count towards this minimum.'}, {status: 409});
     }
 
     order = {id: orders[0].id, listing_id: orders[0].listing_id, seller_id: orders[0].seller_id};
