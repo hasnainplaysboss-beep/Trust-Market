@@ -46,7 +46,7 @@ export default async function Listing({params}:{params:Promise<{id:string}>}){
      <span className="item-seller-copy"><b>{x.seller_name||x.username||"Trust Market seller"}</b><small>@{x.username||"seller"} · View profile and reviews</small></span><strong>›</strong>
     </Link>
     <div className="item-delivery"><b>Delivery</b>{x.shipping_price_pence===null?<p className="notice">The seller needs to add a shipping price before this item can be purchased.</p>:<p>{x.shipping_price_pence===0?"Free shipping":"£"+(x.shipping_price_pence/100).toFixed(2)+" shipping"} <span>· Arranged by the seller</span></p>}</div>
-    <div className="item-protection"><b>Buyer protection</b><p>Buyer protection is 4.79% of the item price. The seller arranges postage after payment and shares tracking details with you. Shipping funds become eligible for seller withdrawal after payment; item proceeds stay pending until receipt is confirmed and no dispute is active.</p></div>
+    <div className="item-protection"><b>Buyer protection</b><p>Buyer protection is 4.75% of the item price. The seller arranges postage after payment and shares tracking details with you. Shipping funds become eligible for seller withdrawal after payment; item proceeds stay pending until receipt is confirmed and no dispute is active.</p></div>
     <ListingActions listingId={x.id} pricePence={x.price_pence} shippingSet={x.shipping_price_pence!==null} acceptedOfferId={acceptedOfferId} acceptedPricePence={acceptedOfferId?displayPricePence:undefined}/>
     <p className="item-payment-note">Pay securely at checkout. Your final total, including shipping and buyer protection, is shown before you pay.</p>
    </aside>
